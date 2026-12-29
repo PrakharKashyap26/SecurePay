@@ -74,7 +74,7 @@ try {
     $mmResp = Invoke-WebRequest -Method Post -Uri "$apiBase/api/demo/payments" `
         -Headers @{ "Idempotency-Key" = $idemKey } `
         -ContentType "application/json" -Body $mismatchBody
-    Write-Host "Mismatch check HTTP $($mmResp.StatusCode) (Note: strict HTTP 409 payload-fingerprint check is a planned hardening step; current service returns cached payment)." -ForegroundColor Yellow
+    Write-Host "Mismatch check unexpectedly returned HTTP $($mmResp.StatusCode)" -ForegroundColor Red
 } catch {
     $code = $_.Exception.Response.StatusCode.value__
     Write-Host "Mismatch rejected with HTTP $code" -ForegroundColor Green

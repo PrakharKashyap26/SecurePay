@@ -3,6 +3,8 @@ const API_BASE = "";
 
 let lastRoutineKey = null;
 let lastRoutinePayload = null;
+let activePaymentId = null;
+let activeOtpTimer = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -85,6 +87,10 @@ async function loadAccounts() {
     ]);
     const accounts = await ar.json();
     const bens = await br.json();
+    const accountSelect = $("pay-account");
+    const beneficiarySelect = $("pay-beneficiary");
+    if (accountSelect) accountSelect.innerHTML = accounts.map(a => `<option value="${escapeHtml(a.reference)}">${escapeHtml(a.reference)} · ${escapeHtml(a.name)}</option>`).join("");
+    if (beneficiarySelect) beneficiarySelect.innerHTML = bens.map(b => `<option value="${escapeHtml(b.reference)}">${escapeHtml(b.reference)} · ${escapeHtml(b.name)}</option>`).join("");
     list.innerHTML = accounts
       .map(
         (a) => `
@@ -100,6 +106,63 @@ async function loadAccounts() {
     list.innerHTML = `<span class="muted">Failed to load accounts: ${escapeHtml(err.message)}</span>`;
   }
 }
+
+async function assessQuishing(payload, url) {
+  const box = $("payment-flow");
+  const qrFile = $("qr-image").files?.[0];
+  if (!url && !qrFile) return;
+  try {
+    let qrImageBase64 = null;
+    if (qrFile) {
+      if (qrFile.size > 4 * 1024 * 1024) throw new Error("QR image must be 4 MB or smaller.");
+      const bytes = new Uint8Array(await qrFile.arrayBuffer());
+      let binary = ""; for (const byte of bytes) binary += String.fromCharCode(byte);
+      qrImageBase64 = btoa(binary);
+    }
+    const response = await fetch(`${ML_BASE}/v1/assess`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ request_id: `url-${Date.now()}`, txn: { transaction_id: `url-${Date.now()}`, user_id: payload.accountReference,
+        recipient_id: payload.beneficiaryReference, timestamp_sec: Date.now() / 1000, amount: Number(payload.amount), currency: "INR",
+        product_cd: "W", card_network: "demo", card_type: "debit", addr1_missing: false, device_type: "browser", device_id: "demo-browser" },
+        user_history_summary: {}, url_to_assess: url?.startsWith("http") ? url : null,
+        qr_payload: url && !url.startsWith("http") ? url : null, qr_image_base64: qrImageBase64 }) });
+    const data = await response.json();
+    box.dataset.quishing = JSON.stringify({ urlPhishingProbabilityPct: data.urlPhishingProbabilityPct, qrStatus: data.qrStatus,
+      payloadMismatch: data.payloadMismatch, quishingReasons: data.quishingReasons, warnings: data.warnings });
+    box.insertAdjacentHTML("beforeend", `<p><strong>Separate URL/QR assessment:</strong> ${escapeHtml(data.urlPhishingProbabilityPct == null ? "not scored" : `${data.urlPhishingProbabilityPct}% URL phishing risk`)} · QR ${escapeHtml(data.qrStatus)} · payload mismatch ${data.payloadMismatch ? "yes" : "no"} · ${escapeHtml((data.quishingReasons || []).join("; "))}</p>`);
+  } catch (err) { box.insertAdjacentHTML("beforeend", `<p>Separate URL/QR assessment unavailable: ${escapeHtml(err.message)}</p>`); }
+}
+
+async function startPolicyPayment(percent) {
+  const payload = { accountReference: $("pay-account").value, beneficiaryReference: $("pay-beneficiary").value,
+    amount: Number($("pay-amount").value), deviceId: "dev_" + $("pay-account").value, productCd: "W",
+    fixtureMode: percent != null, demoScenarioPercent: percent };
+  if (!payload.accountReference || !payload.beneficiaryReference || !(payload.amount > 0)) return;
+  const response = await fetch(`${API_BASE}/api/demo/payments`, { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": genKey("policy-demo") }, body: JSON.stringify(payload) });
+  const payment = await response.json();
+  const flow = $("payment-flow");
+  flow.innerHTML = `<strong>${escapeHtml(payment.status || `HTTP ${response.status}`)}</strong> · fraud risk ${(Number(payment.riskScore ?? 0) * 100).toFixed(1)}% · band ${escapeHtml(payment.riskBand || "—")} · action ${escapeHtml(payment.recommendedAction || "—")} · model ${escapeHtml(payment.modelVersion || "—")}`;
+  if (!response.ok) return;
+  activePaymentId = payment.id;
+  await assessQuishing(payload, $("assess-url").value.trim());
+  if (payment.status === "CONFIRMATION_REQUIRED") {
+    $("confirm-copy").textContent = `Risk is ${(Number(payment.riskScore) * 100).toFixed(1)}%. Confirm transfer of ${fmtINR(payment.amount)} to ${payment.beneficiaryName}?`;
+    $("confirm-dialog").showModal();
+  } else if (payment.status === "OTP_REQUIRED") {
+    await openOtp(payment.id);
+  }
+  await Promise.all([loadAccounts(), loadPayments()]);
+}
+
+async function refreshOtp() {
+  if (!activePaymentId) return;
+  const [sr, or] = await Promise.all([fetch(`${API_BASE}/api/demo/payments/${activePaymentId}/otp`), fetch(`${API_BASE}/api/demo/dev-outbox/${activePaymentId}`)]);
+  const status = await sr.json(); const message = or.ok ? await or.json() : null;
+  $("otp-status").textContent = `${status.remainingAttempts} attempts remaining · expires in ${status.expiresInSeconds}s · resend in ${status.resendInSeconds}s`;
+  $("otp-resend").disabled = status.resendInSeconds > 0 || status.expiredOrLocked;
+  $("otp-resend").textContent = status.resendInSeconds > 0 ? `Resend (${status.resendInSeconds}s)` : "Resend OTP";
+  $("otp-copy").textContent = message ? `Local demo outbox code: ${message.code}. No SMTP or external email is used.` : "OTP was delivered to the local demo outbox.";
+}
+async function openOtp(id) { activePaymentId = id; $("otp-dialog").showModal(); await refreshOtp(); clearInterval(activeOtpTimer); activeOtpTimer = setInterval(refreshOtp, 1000); }
 
 async function loadPayments() {
   const body = $("payments-body");
@@ -253,7 +316,7 @@ async function loadFraudCases() {
         const btns =
           c.reviewStatus === "PENDING"
             ? `<div class="resolve-btns">
-                 <button class="btn approve small" onclick="resolveCase('${escapeHtml(c.id)}','APPROVE')">Approve</button>
+                 ${Number(c.riskScore) < 0.8 ? `<button class="btn approve small" onclick="resolveCase('${escapeHtml(c.id)}','APPROVE')">Approve</button>` : ""}
                  <button class="btn danger small" onclick="resolveCase('${escapeHtml(c.id)}','REJECT')">Reject</button>
                </div>`
             : `<span class="muted">${escapeHtml(c.reviewedBy || "—")}</span>`;
@@ -303,6 +366,23 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btn-replay").addEventListener("click", triggerReplay);
   $("btn-conflict").addEventListener("click", triggerConflict);
   $("btn-load-cases").addEventListener("click", loadFraudCases);
+  document.querySelectorAll("#policy-fixtures [data-risk]").forEach(button => button.addEventListener("click", () => {
+    const raw = button.dataset.risk; startPolicyPayment(raw === "normal" ? null : Number(raw));
+  }));
+  $("confirm-yes").addEventListener("click", async () => {
+    const r = await fetch(`${API_BASE}/api/demo/payments/${activePaymentId}/confirm`, { method: "POST" });
+    const data = await r.json(); $("confirm-dialog").close(); $("payment-flow").innerHTML = `Confirmation result: ${escapeHtml(data.status || r.status)}`;
+    await Promise.all([loadAccounts(), loadPayments()]);
+  });
+  $("confirm-no").addEventListener("click", () => $("confirm-dialog").close());
+  $("otp-verify").addEventListener("click", async () => {
+    const r = await fetch(`${API_BASE}/api/demo/payments/${activePaymentId}/otp/verify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: $("otp-code").value }) });
+    const data = await r.json();
+    if (r.ok) { $("otp-dialog").close(); clearInterval(activeOtpTimer); $("payment-flow").innerHTML = `OTP verified · payment ${escapeHtml(data.paymentId)} completed.`; await Promise.all([loadAccounts(), loadPayments()]); }
+    else { $("otp-status").textContent = data.message || "OTP verification failed."; await refreshOtp(); }
+  });
+  $("otp-resend").addEventListener("click", async () => { const r = await fetch(`${API_BASE}/api/demo/payments/${activePaymentId}/otp/resend`, { method: "POST" }); if (!r.ok) { const e = await r.json(); $("otp-status").textContent = e.message || "Resend unavailable."; } await refreshOtp(); });
+  $("otp-close").addEventListener("click", () => { $("otp-dialog").close(); clearInterval(activeOtpTimer); });
   $("refresh-all").addEventListener("click", () => {
     pollHealth();
     loadAccounts();

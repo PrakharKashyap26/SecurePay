@@ -67,12 +67,27 @@ class ReasonCode(BaseModel):
     message: str = Field(min_length=1, max_length=512)
 
 
+class PaymentConfirmation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    payee: str | None = Field(default=None, max_length=256)
+    amount: str | float | None = Field(default=None)
+    upi_id: str | None = Field(default=None, max_length=256)
+    url: str | None = Field(default=None, max_length=4096)
+
+
 class ScoreRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     request_id: str = Field(min_length=1, max_length=128)
     txn: TransactionPayload
     user_history_summary: UserHistorySummary
+    url_to_assess: str | None = Field(default=None, max_length=4096)
+    qr_payload: str | None = Field(default=None, max_length=4096)
+    qr_image_base64: str | None = Field(default=None, max_length=5_600_000)
+    confirmation: PaymentConfirmation | None = None
+    fixture_mode: bool = False
+    demo_scenario_percent: Literal[35, 55, 65, 75, 85] | None = None
 
 
 class ScoreResponse(BaseModel):
@@ -85,6 +100,30 @@ class ScoreResponse(BaseModel):
     reason_codes: list[ReasonCode] = Field(min_length=1)
     model_version: str
     latency_ms: float = Field(ge=0.0)
+    fixture_mode: bool = False
+    demo_scenario_percent: Literal[35, 55, 65, 75, 85] | None = None
+
+
+class AssessmentResponse(BaseModel):
+    """Separate transaction and URL/QR evidence; the probabilities are never blended."""
+    model_config = ConfigDict(populate_by_name=True)
+
+    request_id: str
+    fraud_probability_pct: float = Field(alias="fraudProbabilityPct", ge=0, le=100)
+    risk_index: float = Field(alias="riskIndex", ge=0, le=100)
+    model_reasons: list[ReasonCode] = Field(alias="modelReasons", min_length=1)
+    url_phishing_probability_pct: float | None = Field(alias="urlPhishingProbabilityPct", ge=0, le=100)
+    qr_status: Literal["NOT_PROVIDED", "DECODED_OK", "UNREADABLE", "INVALID_FILE", "MISMATCH"] = Field(alias="qrStatus")
+    quishing_reasons: list[str] = Field(alias="quishingReasons")
+    payload_mismatch: bool = Field(alias="payloadMismatch")
+    mismatch_flags: dict[str, bool] = Field(alias="mismatchFlags")
+    warnings: list[str]
+    risk_band: RiskBand
+    recommended_action: RecommendedAction
+    model_version: str
+    latency_ms: float = Field(ge=0)
+    fixture_mode: bool = Field(alias="fixtureMode", default=False)
+    demo_scenario_percent: Literal[35, 55, 65, 75, 85] | None = Field(alias="demoScenarioPercent", default=None)
 
 
 class HealthResponse(BaseModel):

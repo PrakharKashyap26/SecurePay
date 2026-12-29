@@ -1,0 +1,420 @@
+{
+  "dataset": "BankSim transaction export from archive.zip; separate from IEEE-CIS and synthetic INR",
+  "splits": {
+    "warmup": {
+      "day_count": 14,
+      "rows": 35815,
+      "start_day_sec": 0.0,
+      "end_day_sec": 1123200.0,
+      "fraud_rate": 0.015635906742984783
+    },
+    "train": {
+      "day_count": 108,
+      "rows": 346173,
+      "start_day_sec": 1209600.0,
+      "end_day_sec": 10454400.0,
+      "fraud_rate": 0.012479309478208873
+    },
+    "select": {
+      "day_count": 22,
+      "rows": 79424,
+      "start_day_sec": 10540800.0,
+      "end_day_sec": 12355200.0,
+      "fraud_rate": 0.011079774375503625
+    },
+    "calibration": {
+      "day_count": 14,
+      "rows": 51519,
+      "start_day_sec": 12441600.0,
+      "end_day_sec": 13564800.0,
+      "fraud_rate": 0.010869776199072187
+    },
+    "threshold": {
+      "day_count": 11,
+      "rows": 40645,
+      "start_day_sec": 13651200.0,
+      "end_day_sec": 14515200.0,
+      "fraud_rate": 0.010825439783491205
+    },
+    "test": {
+      "day_count": 11,
+      "rows": 41067,
+      "start_day_sec": 14601600.0,
+      "end_day_sec": 15465600.0,
+      "fraud_rate": 0.010714198748386783
+    }
+  },
+  "models": {
+    "B": {
+      "winner": {
+        "model": "M4_lightgbm",
+        "imbalance_treatment": "natural",
+        "selection_pr_auc": 0.8162873004959001
+      },
+      "candidates": [
+        {
+          "model": "M0_prior",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.011079774375503625
+        },
+        {
+          "model": "M1_logreg",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.7869058691198645
+        },
+        {
+          "model": "M1_logreg",
+          "imbalance_treatment": "class_weight_balanced",
+          "selection_pr_auc": 0.7762921919818019
+        },
+        {
+          "model": "M2_random_forest",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.8051346367046108
+        },
+        {
+          "model": "M2_random_forest",
+          "imbalance_treatment": "class_weight_balanced",
+          "selection_pr_auc": 0.777462753935221
+        },
+        {
+          "model": "M3_hist_gradient",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.81491231961351
+        },
+        {
+          "model": "M3_hist_gradient",
+          "imbalance_treatment": "sample_weight_balanced",
+          "selection_pr_auc": 0.8129519297305228
+        },
+        {
+          "model": "M4_lightgbm",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.8162873004959001
+        },
+        {
+          "model": "M4_lightgbm",
+          "imbalance_treatment": "class_weight_balanced",
+          "selection_pr_auc": 0.811594500024341
+        }
+      ]
+    },
+    "C": {
+      "winner": {
+        "model": "M4_lightgbm",
+        "imbalance_treatment": "natural",
+        "selection_pr_auc": 0.8884389940674684
+      },
+      "candidates": [
+        {
+          "model": "M0_prior",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.011079774375503625
+        },
+        {
+          "model": "M1_logreg",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.8505525205134737
+        },
+        {
+          "model": "M1_logreg",
+          "imbalance_treatment": "class_weight_balanced",
+          "selection_pr_auc": 0.8429272952548712
+        },
+        {
+          "model": "M2_random_forest",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.8622499808518056
+        },
+        {
+          "model": "M2_random_forest",
+          "imbalance_treatment": "class_weight_balanced",
+          "selection_pr_auc": 0.8383724431224511
+        },
+        {
+          "model": "M3_hist_gradient",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.8830520840777558
+        },
+        {
+          "model": "M3_hist_gradient",
+          "imbalance_treatment": "sample_weight_balanced",
+          "selection_pr_auc": 0.8724088341190608
+        },
+        {
+          "model": "M4_lightgbm",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.8884389940674684
+        },
+        {
+          "model": "M4_lightgbm",
+          "imbalance_treatment": "class_weight_balanced",
+          "selection_pr_auc": 0.8811479046027922
+        }
+      ]
+    },
+    "C+": {
+      "winner": {
+        "model": "M4_lightgbm",
+        "imbalance_treatment": "natural",
+        "selection_pr_auc": 0.8826054451156816
+      },
+      "candidates": [
+        {
+          "model": "M0_prior",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.011079774375503625
+        },
+        {
+          "model": "M1_logreg",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.8514300359472139
+        },
+        {
+          "model": "M1_logreg",
+          "imbalance_treatment": "class_weight_balanced",
+          "selection_pr_auc": 0.8463868615336547
+        },
+        {
+          "model": "M2_random_forest",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.8652222407403372
+        },
+        {
+          "model": "M2_random_forest",
+          "imbalance_treatment": "class_weight_balanced",
+          "selection_pr_auc": 0.7702031531483023
+        },
+        {
+          "model": "M3_hist_gradient",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.8812784566472387
+        },
+        {
+          "model": "M3_hist_gradient",
+          "imbalance_treatment": "sample_weight_balanced",
+          "selection_pr_auc": 0.8692229519932262
+        },
+        {
+          "model": "M4_lightgbm",
+          "imbalance_treatment": "natural",
+          "selection_pr_auc": 0.8826054451156816
+        },
+        {
+          "model": "M4_lightgbm",
+          "imbalance_treatment": "class_weight_balanced",
+          "selection_pr_auc": 0.8778281196164229
+        }
+      ]
+    }
+  },
+  "feature_set_test_results": [
+    {
+      "dataset": "BankSim",
+      "split": "warmup/train/select/calibration/threshold/test by frozen step-day boundaries",
+      "seed": 42,
+      "model": "M4_lightgbm",
+      "feature_set": "B",
+      "imbalance_treatment": "natural",
+      "calibration": "isotonic",
+      "threshold": 0.35714285714285715,
+      "threshold_selection_f1": 0.7345911949685534,
+      "PR-AUC": 0.7610249024097984,
+      "ROC-AUC": 0.9919878070338355,
+      "F1": 0.7300380228136882,
+      "precision": 0.8252148997134671,
+      "recall": 0.6545454545454545,
+      "FPR": 0.001501464543284023,
+      "alerts_per_1k": 8.49830764360679,
+      "missed_fraud_amount": 15394.73,
+      "p50_latency_ms": 1.9111,
+      "p95_latency_ms": 3.6347549999999993,
+      "p99_latency_ms": 6.34671899999999,
+      "cold_start_slices": {
+        "0": {
+          "rows": 0,
+          "fraud": 0,
+          "recall": null
+        },
+        "1-2": {
+          "rows": 0,
+          "fraud": 0,
+          "recall": null
+        },
+        "3-9": {
+          "rows": 49,
+          "fraud": 8,
+          "recall": 0.375
+        },
+        "10+": {
+          "rows": 41018,
+          "fraud": 432,
+          "recall": 0.6597222222222222
+        }
+      },
+      "calibration_quality_holdout": {
+        "sigmoid": {
+          "brier": 0.0037069454977891442,
+          "log_loss": 0.019428553178929088
+        },
+        "isotonic": {
+          "brier": 0.0033646222679580584,
+          "log_loss": 0.013209453856476216
+        }
+      },
+      "test_confusion": {
+        "tp": 288,
+        "fp": 61,
+        "fn": 152,
+        "tn": 40566
+      }
+    },
+    {
+      "dataset": "BankSim",
+      "split": "warmup/train/select/calibration/threshold/test by frozen step-day boundaries",
+      "seed": 42,
+      "model": "M4_lightgbm",
+      "feature_set": "C",
+      "imbalance_treatment": "natural",
+      "calibration": "isotonic",
+      "threshold": 0.4444444444444444,
+      "threshold_selection_f1": 0.7843601895734598,
+      "PR-AUC": 0.847826062732817,
+      "ROC-AUC": 0.9957608240825067,
+      "F1": 0.7864897466827503,
+      "precision": 0.8380462724935732,
+      "recall": 0.740909090909091,
+      "FPR": 0.0015506928889654663,
+      "alerts_per_1k": 9.47232571164195,
+      "missed_fraud_amount": 13033.830000000002,
+      "p50_latency_ms": 1.3105,
+      "p95_latency_ms": 1.6267699999999998,
+      "p99_latency_ms": 1.976908,
+      "cold_start_slices": {
+        "0": {
+          "rows": 0,
+          "fraud": 0,
+          "recall": null
+        },
+        "1-2": {
+          "rows": 0,
+          "fraud": 0,
+          "recall": null
+        },
+        "3-9": {
+          "rows": 49,
+          "fraud": 8,
+          "recall": 0.25
+        },
+        "10+": {
+          "rows": 41018,
+          "fraud": 432,
+          "recall": 0.75
+        }
+      },
+      "calibration_quality_holdout": {
+        "sigmoid": {
+          "brier": 0.0027607805518623124,
+          "log_loss": 0.014627868778591777
+        },
+        "isotonic": {
+          "brier": 0.002502641457862544,
+          "log_loss": 0.009815687810911187
+        }
+      },
+      "test_confusion": {
+        "tp": 326,
+        "fp": 63,
+        "fn": 114,
+        "tn": 40564
+      }
+    },
+    {
+      "dataset": "BankSim",
+      "split": "warmup/train/select/calibration/threshold/test by frozen step-day boundaries",
+      "seed": 42,
+      "model": "M4_lightgbm",
+      "feature_set": "C+",
+      "imbalance_treatment": "natural",
+      "calibration": "isotonic",
+      "threshold": 0.35,
+      "threshold_selection_f1": 0.7760097919216646,
+      "PR-AUC": 0.8101264541676929,
+      "ROC-AUC": 0.9935478421202201,
+      "F1": 0.7720588235294118,
+      "precision": 0.8377659574468085,
+      "recall": 0.7159090909090909,
+      "FPR": 0.001501464543284023,
+      "alerts_per_1k": 9.155769839530523,
+      "missed_fraud_amount": 17508.72,
+      "p50_latency_ms": 1.3212,
+      "p95_latency_ms": 1.606,
+      "p99_latency_ms": 1.889049,
+      "cold_start_slices": {
+        "0": {
+          "rows": 0,
+          "fraud": 0,
+          "recall": null
+        },
+        "1-2": {
+          "rows": 0,
+          "fraud": 0,
+          "recall": null
+        },
+        "3-9": {
+          "rows": 49,
+          "fraud": 8,
+          "recall": 0.25
+        },
+        "10+": {
+          "rows": 41018,
+          "fraud": 432,
+          "recall": 0.7245370370370371
+        }
+      },
+      "calibration_quality_holdout": {
+        "sigmoid": {
+          "brier": 0.0029874362804251766,
+          "log_loss": 0.016899683486219626
+        },
+        "isotonic": {
+          "brier": 0.002743064068111883,
+          "log_loss": 0.012078985242636666
+        }
+      },
+      "test_confusion": {
+        "tp": 315,
+        "fp": 61,
+        "fn": 125,
+        "tn": 40566
+      }
+    }
+  ],
+  "paired_C_minus_B_test_deltas": {
+    "PR-AUC": 0.08680116032301866,
+    "ROC-AUC": 0.003773017048671168,
+    "F1": 0.056451723869062054,
+    "precision": 0.012831372780106154,
+    "recall": 0.08636363636363642,
+    "FPR": 4.922834568144344e-05,
+    "alerts_per_1k": 0.9740180680351607,
+    "missed_fraud_amount": -2360.899999999998,
+    "threshold": 0.08730158730158727,
+    "threshold_selection_f1": 0.04976899460490636,
+    "p50_latency_ms": -0.6006,
+    "p95_latency_ms": -2.0079849999999997,
+    "p99_latency_ms": -4.36981099999999
+  },
+  "C_minus_B_pairing_note": "same selected model family, imbalance treatment, seed and test rows",
+  "handbook_per_scenario_recall": "unavailable: only untrusted pickle archive supplied; not deserialized",
+  "candidate_blockers": {
+    "M5_xgboost": "not run: xgboost is not installed; HistGradientBoosting is the sklearn fallback",
+    "M6_neural": "not run: torch/tensorflow are not installed; no neural result claimed",
+    "M7_sequence": "not run: sequence package/data requirements are unavailable; no sequence result claimed"
+  },
+  "synthetic_inr_quarantine": {
+    "run_id": "synthetic_inr_20261229T165113Z",
+    "status": "QUARANTINED_FOR_PERFORMANCE_CLAIMS",
+    "evidence": "prior registry reports perfect ranking and 0.0001 thresholds; generator scenario labels are structurally separable; do not cite as generalizable performance or use as benchmark winner"
+  }
+}

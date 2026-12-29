@@ -15,7 +15,7 @@ SecurePay is a college project demonstrating a simulated wallet, a separate frau
 Use Python 3.11 or later. From the repository root:
 
 ```powershell
-python -m pip install fastapi uvicorn joblib numpy pandas scikit-learn lightgbm pyyaml
+python -m pip install fastapi uvicorn pytest jsonschema joblib numpy pandas scikit-learn lightgbm pyyaml pillow opencv-python-headless
 ```
 
 ## Get IEEE-CIS data and train
@@ -75,18 +75,19 @@ Spring Boot defaults to PostgreSQL. The `demo` profile uses an H2 file under `ba
 
 ## Verify
 
+Backend builds require **JDK 25**. `backend/pom.xml`, `backend/Dockerfile`, and the GitHub Actions workflow use Java 25. Check `java -version` before Maven; Java 21 cannot compile the configured `release 25` target.
+
 ```powershell
+$env:JAVA_HOME = "$env:ProgramFiles\Java\jdk-25"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+java -version
+python -m py_compile ml/service/app.py ml/service/schemas.py ml/features/behavioral.py ml/quishing/qr_parser.py ml/quishing/url_model.py ml/quishing/qr_fixtures.py
 python -m pytest ml/tests -v
+node --check backend/src/main/resources/static/app.js
 cd backend
-.\mvnw.cmd test -o
+.\mvnw.cmd -o clean test
 ```
 
-Backend tests use H2. If Mockito runtime attach is blocked on a Windows JDK, start the JVM with the locally installed Mockito agent (the test suite does not require network access):
-
-```powershell
-$env:JDK_JAVA_OPTIONS = '-javaagent:"<path-to-m2>\org\mockito\mockito-core\5.23.0\mockito-core-5.23.0.jar"'
-.\mvnw.cmd test -o
-Remove-Item Env:JDK_JAVA_OPTIONS
-```
+Backend tests use isolated H2 and the POM preloads Mockito's agent. No JDK flags need to be added to the shell. CI uses the same Java version and runs both test suites. Model-backed FastAPI tests use ignored `.joblib` files and skip on a fresh clone until you run the documented training pipeline; contract, fixture, QR, and leakage tests still run without those files.
 
 See [`backend/README.md`](backend/README.md) for the backend routes and [`contracts/integration_guide.md`](contracts/integration_guide.md) for the scoring contract.

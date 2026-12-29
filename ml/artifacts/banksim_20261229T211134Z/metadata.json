@@ -1,0 +1,456 @@
+{
+  "run_id": "20261229T211134Z",
+  "splits": {
+    "warmup": {
+      "day_count": 14,
+      "rows": 35815,
+      "start_day_sec": 0.0,
+      "end_day_sec": 1123200.0,
+      "fraud_rate": 0.015635906742984783
+    },
+    "train": {
+      "day_count": 108,
+      "rows": 346173,
+      "start_day_sec": 1209600.0,
+      "end_day_sec": 10454400.0,
+      "fraud_rate": 0.012479309478208873
+    },
+    "select": {
+      "day_count": 22,
+      "rows": 79424,
+      "start_day_sec": 10540800.0,
+      "end_day_sec": 12355200.0,
+      "fraud_rate": 0.011079774375503625
+    },
+    "calibration": {
+      "day_count": 14,
+      "rows": 51519,
+      "start_day_sec": 12441600.0,
+      "end_day_sec": 13564800.0,
+      "fraud_rate": 0.010869776199072187
+    },
+    "threshold": {
+      "day_count": 11,
+      "rows": 40645,
+      "start_day_sec": 13651200.0,
+      "end_day_sec": 14515200.0,
+      "fraud_rate": 0.010825439783491205
+    },
+    "test": {
+      "day_count": 11,
+      "rows": 41067,
+      "start_day_sec": 14601600.0,
+      "end_day_sec": 15465600.0,
+      "fraud_rate": 0.010714198748386783
+    }
+  },
+  "category_frequency": {
+    "counts": {
+      "'es_transportation'": 294474,
+      "'es_food'": 13780,
+      "'es_wellnessandbeauty'": 9276,
+      "'es_health'": 8927,
+      "'es_barsandrestaurants'": 4199,
+      "'es_hyper'": 3925,
+      "'es_fashion'": 3647,
+      "'es_sportsandtoys'": 2578,
+      "'es_tech'": 1332,
+      "'es_home'": 1182,
+      "'es_hotelservices'": 1004,
+      "'es_otherservices'": 610,
+      "'es_contents'": 499,
+      "'es_travel'": 438,
+      "'es_leisure'": 302
+    },
+    "denominator": 346173,
+    "unseen_default": 2.8887290458816836e-06,
+    "mapping": {
+      "'es_transportation'": 0.8506555970569628,
+      "'es_food'": 0.0398066862522496,
+      "'es_wellnessandbeauty'": 0.026795850629598494,
+      "'es_health'": 0.02578768419258579,
+      "'es_barsandrestaurants'": 0.012129773263657188,
+      "'es_hyper'": 0.011338261505085608,
+      "'es_fashion'": 0.0105351948303305,
+      "'es_sportsandtoys'": 0.00744714348028298,
+      "'es_tech'": 0.003847787089114402,
+      "'es_home'": 0.00341447773223215,
+      "'es_hotelservices'": 0.00290028396206521,
+      "'es_otherservices'": 0.0017621247179878269,
+      "'es_contents'": 0.00144147579389496,
+      "'es_travel'": 0.0012652633220961774,
+      "'es_leisure'": 0.0008723961718562684
+    }
+  },
+  "tuning_trial_count_per_family": 25,
+  "fit_sample_rows_from_train_only": 40000,
+  "families": [
+    "lightgbm",
+    "hist_gradient_boosting",
+    "random_forest"
+  ],
+  "blockers": {
+    "xgboost": "not installed; not run",
+    "catboost": "not installed; not run"
+  },
+  "family_winners": {
+    "lightgbm": {
+      "factor": null,
+      "params": {
+        "n_estimators": 100,
+        "learning_rate": 0.06,
+        "num_leaves": 7,
+        "min_child_samples": 100,
+        "reg_lambda": 0.5,
+        "max_bin": 255,
+        "n_jobs": -1,
+        "verbosity": -1,
+        "random_state": 53,
+        "scale_pos_weight": 1.5
+      },
+      "trial": 12,
+      "select_pr_auc": 0.8642940893721656
+    },
+    "hist_gradient_boosting": {
+      "factor": 1.5,
+      "params": {
+        "max_iter": 160,
+        "learning_rate": 0.04,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 160,
+        "l2_regularization": 0.1,
+        "scale_pos_weight": 1.5,
+        "random_state": 51
+      },
+      "trial": 10,
+      "select_pr_auc": 0.8624161895372547
+    },
+    "random_forest": {
+      "factor": 1.5,
+      "params": {
+        "n_estimators": 72,
+        "max_depth": null,
+        "min_samples_leaf": 16,
+        "max_features": 0.6,
+        "scale_pos_weight": 1.5,
+        "n_jobs": -1,
+        "random_state": 57
+      },
+      "trial": 16,
+      "select_pr_auc": 0.8521783311008009
+    }
+  },
+  "ensemble_members": [
+    "lightgbm",
+    "hist_gradient_boosting",
+    "random_forest"
+  ],
+  "ensemble_weights_selected_on_select": [
+    0.5,
+    0.4,
+    0.09999999999999998
+  ],
+  "ensemble_select_pr_auc": 0.8701809170208825,
+  "individual_select_winner": "lightgbm",
+  "artifact_choice": "hist_gradient_boosting",
+  "c_plus_ablation": {
+    "feature_set": "C+_merchant_category_volume",
+    "select_PR_AUC": 0.8337578350144866,
+    "best_C_select_PR_AUC": 0.8642940893721656,
+    "retained_in_deployment_features": false,
+    "select_delta_Cplus_minus_C": -0.030536254357678927,
+    "reason": "C+ is a select-only ablation; raw merchant/category volume remains excluded from the deployed C arm"
+  },
+  "calibration_and_threshold_rows": [
+    {
+      "dataset": "BankSim",
+      "split": "untouched test; selected once after train/select/calibration/threshold",
+      "seed": 42,
+      "model": "lightgbm",
+      "trial": 12,
+      "feature_set": "C_past_only_plus_train_frequency",
+      "imbalance_treatment": "natural_prevalence",
+      "calibration": "isotonic",
+      "operating_point": "F1_max_threshold",
+      "threshold": 0.2659149884503852,
+      "threshold_split_f1": 0.7609195402298851,
+      "threshold_split_fpr": 0.0024623803009575923,
+      "calibration_quality": {
+        "sigmoid": {
+          "brier": 0.0028030802985059607,
+          "log_loss": 0.014459313798886249
+        },
+        "isotonic": {
+          "brier": 0.0026317842759238435,
+          "log_loss": 0.010226425688268533
+        }
+      },
+      "PR-AUC": 0.8386971102168024,
+      "ROC-AUC": 0.9954148551008398,
+      "F1": 0.759581881533101,
+      "precision": 0.7767220902612827,
+      "recall": 0.7431818181818182,
+      "FPR": 0.0023137322470278385,
+      "Brier": 0.0035977809249791797,
+      "alerts_per_1k": 10.25154016607008,
+      "p50_latency_ms": 1.68085,
+      "p95_latency_ms": 2.374004999999999,
+      "p99_latency_ms": 2.8143439999999997
+    },
+    {
+      "dataset": "BankSim",
+      "split": "untouched test; selected once after train/select/calibration/threshold",
+      "seed": 42,
+      "model": "lightgbm",
+      "trial": 12,
+      "feature_set": "C_past_only_plus_train_frequency",
+      "imbalance_treatment": "natural_prevalence",
+      "calibration": "isotonic",
+      "operating_point": "FPR_le_0.002_threshold",
+      "threshold": 0.28,
+      "threshold_split_f1": null,
+      "threshold_split_fpr": 0.0019649297351075736,
+      "calibration_quality": {
+        "sigmoid": {
+          "brier": 0.0028030802985059607,
+          "log_loss": 0.014459313798886249
+        },
+        "isotonic": {
+          "brier": 0.0026317842759238435,
+          "log_loss": 0.010226425688268533
+        }
+      },
+      "PR-AUC": 0.8386971102168024,
+      "ROC-AUC": 0.9954148551008398,
+      "F1": 0.7451456310679612,
+      "precision": 0.7994791666666666,
+      "recall": 0.6977272727272728,
+      "FPR": 0.00189529130873557,
+      "Brier": 0.0035977809249791797,
+      "alerts_per_1k": 9.350573453137557,
+      "p50_latency_ms": 1.68085,
+      "p95_latency_ms": 2.374004999999999,
+      "p99_latency_ms": 2.8143439999999997
+    },
+    {
+      "dataset": "BankSim",
+      "split": "untouched test; selected once after train/select/calibration/threshold",
+      "seed": 42,
+      "model": "hist_gradient_boosting",
+      "trial": 10,
+      "feature_set": "C_past_only_plus_train_frequency",
+      "imbalance_treatment": "natural_prevalence",
+      "calibration": "isotonic",
+      "operating_point": "F1_max_threshold",
+      "threshold": 0.4074074074074074,
+      "threshold_split_f1": 0.7939464493597206,
+      "threshold_split_fpr": 0.0019400572068150727,
+      "calibration_quality": {
+        "sigmoid": {
+          "brier": 0.0025280386193803806,
+          "log_loss": 0.01309019467523705
+        },
+        "isotonic": {
+          "brier": 0.0023656676273623384,
+          "log_loss": 0.008818935114154103
+        }
+      },
+      "PR-AUC": 0.8633434622222429,
+      "ROC-AUC": 0.9959457939972746,
+      "F1": 0.807556080283353,
+      "precision": 0.8402948402948403,
+      "recall": 0.7772727272727272,
+      "FPR": 0.0015999212346469098,
+      "Brier": 0.003196236924072081,
+      "alerts_per_1k": 9.910633842257774,
+      "p50_latency_ms": 2.9861500000000003,
+      "p95_latency_ms": 5.155765,
+      "p99_latency_ms": 6.962304999999998
+    },
+    {
+      "dataset": "BankSim",
+      "split": "untouched test; selected once after train/select/calibration/threshold",
+      "seed": 42,
+      "model": "hist_gradient_boosting",
+      "trial": 10,
+      "feature_set": "C_past_only_plus_train_frequency",
+      "imbalance_treatment": "natural_prevalence",
+      "calibration": "isotonic",
+      "operating_point": "FPR_le_0.002_threshold",
+      "threshold": 0.4074074074074074,
+      "threshold_split_f1": null,
+      "threshold_split_fpr": 0.0019400572068150727,
+      "calibration_quality": {
+        "sigmoid": {
+          "brier": 0.0025280386193803806,
+          "log_loss": 0.01309019467523705
+        },
+        "isotonic": {
+          "brier": 0.0023656676273623384,
+          "log_loss": 0.008818935114154103
+        }
+      },
+      "PR-AUC": 0.8633434622222429,
+      "ROC-AUC": 0.9959457939972746,
+      "F1": 0.807556080283353,
+      "precision": 0.8402948402948403,
+      "recall": 0.7772727272727272,
+      "FPR": 0.0015999212346469098,
+      "Brier": 0.003196236924072081,
+      "alerts_per_1k": 9.910633842257774,
+      "p50_latency_ms": 2.9861500000000003,
+      "p95_latency_ms": 5.155765,
+      "p99_latency_ms": 6.962304999999998
+    },
+    {
+      "dataset": "BankSim",
+      "split": "untouched test; selected once after train/select/calibration/threshold",
+      "seed": 42,
+      "model": "random_forest",
+      "trial": 16,
+      "feature_set": "C_past_only_plus_train_frequency",
+      "imbalance_treatment": "positive_weight_1.5",
+      "calibration": "isotonic",
+      "operating_point": "F1_max_threshold",
+      "threshold": 0.4,
+      "threshold_split_f1": 0.7926829268292683,
+      "threshold_split_fpr": 0.0013679890560875513,
+      "calibration_quality": {
+        "sigmoid": {
+          "brier": 0.002707961968024643,
+          "log_loss": 0.013504053318104486
+        },
+        "isotonic": {
+          "brier": 0.0026245871598090044,
+          "log_loss": 0.009746886849393581
+        }
+      },
+      "PR-AUC": 0.8499344254416624,
+      "ROC-AUC": 0.9953358100412397,
+      "F1": 0.7810945273631841,
+      "precision": 0.8626373626373627,
+      "recall": 0.7136363636363636,
+      "FPR": 0.0012307086420360843,
+      "Brier": 0.0032953939650761737,
+      "alerts_per_1k": 8.863564419119975,
+      "p50_latency_ms": 17.82705,
+      "p95_latency_ms": 28.140075,
+      "p99_latency_ms": 34.395275
+    },
+    {
+      "dataset": "BankSim",
+      "split": "untouched test; selected once after train/select/calibration/threshold",
+      "seed": 42,
+      "model": "random_forest",
+      "trial": 16,
+      "feature_set": "C_past_only_plus_train_frequency",
+      "imbalance_treatment": "positive_weight_1.5",
+      "calibration": "isotonic",
+      "operating_point": "FPR_le_0.002_threshold",
+      "threshold": 0.4,
+      "threshold_split_f1": null,
+      "threshold_split_fpr": 0.0013679890560875513,
+      "calibration_quality": {
+        "sigmoid": {
+          "brier": 0.002707961968024643,
+          "log_loss": 0.013504053318104486
+        },
+        "isotonic": {
+          "brier": 0.0026245871598090044,
+          "log_loss": 0.009746886849393581
+        }
+      },
+      "PR-AUC": 0.8499344254416624,
+      "ROC-AUC": 0.9953358100412397,
+      "F1": 0.7810945273631841,
+      "precision": 0.8626373626373627,
+      "recall": 0.7136363636363636,
+      "FPR": 0.0012307086420360843,
+      "Brier": 0.0032953939650761737,
+      "alerts_per_1k": 8.863564419119975,
+      "p50_latency_ms": 17.82705,
+      "p95_latency_ms": 28.140075,
+      "p99_latency_ms": 34.395275
+    },
+    {
+      "dataset": "BankSim",
+      "split": "untouched test; ensemble weights selected on select only",
+      "seed": 42,
+      "model": "soft_voting_ensemble",
+      "trial": "select_weight_grid",
+      "feature_set": "C_past_only_plus_train_frequency",
+      "imbalance_treatment": "mixed; per-member params",
+      "calibration": "isotonic",
+      "operating_point": "F1_max_threshold",
+      "threshold": 0.4,
+      "threshold_split_f1": 0.7763819095477387,
+      "threshold_split_fpr": 0.001169008829747544,
+      "calibration_quality": {
+        "sigmoid": {
+          "brier": 0.0025838078408742253,
+          "log_loss": 0.013255439929950033
+        },
+        "isotonic": {
+          "brier": 0.002383140033575451,
+          "log_loss": 0.00885826333717506
+        }
+      },
+      "PR-AUC": 0.8517975048817168,
+      "ROC-AUC": 0.9957812426577042,
+      "F1": 0.7711757269279393,
+      "precision": 0.8689458689458689,
+      "recall": 0.6931818181818182,
+      "FPR": 0.0011322519506731976,
+      "Brier": 0.0033220051359460685,
+      "alerts_per_1k": 8.547008547008549,
+      "p50_latency_ms": 0.0,
+      "p95_latency_ms": 0.0,
+      "p99_latency_ms": 0.0
+    },
+    {
+      "dataset": "BankSim",
+      "split": "untouched test; ensemble weights selected on select only",
+      "seed": 42,
+      "model": "soft_voting_ensemble",
+      "trial": "select_weight_grid",
+      "feature_set": "C_past_only_plus_train_frequency",
+      "imbalance_treatment": "mixed; per-member params",
+      "calibration": "isotonic",
+      "operating_point": "FPR_le_0.002_threshold",
+      "threshold": 0.4,
+      "threshold_split_f1": null,
+      "threshold_split_fpr": 0.001169008829747544,
+      "calibration_quality": {
+        "sigmoid": {
+          "brier": 0.0025838078408742253,
+          "log_loss": 0.013255439929950033
+        },
+        "isotonic": {
+          "brier": 0.002383140033575451,
+          "log_loss": 0.00885826333717506
+        }
+      },
+      "PR-AUC": 0.8517975048817168,
+      "ROC-AUC": 0.9957812426577042,
+      "F1": 0.7711757269279393,
+      "precision": 0.8689458689458689,
+      "recall": 0.6931818181818182,
+      "FPR": 0.0011322519506731976,
+      "Brier": 0.0033220051359460685,
+      "alerts_per_1k": 8.547008547008549,
+      "p50_latency_ms": 0.0,
+      "p95_latency_ms": 0.0,
+      "p99_latency_ms": 0.0
+    }
+  ],
+  "test_metrics_are_reporting_only": true,
+  "feature_policy": "past-only replay features; train-only category frequency encoding; no labels in history updates",
+  "synthetic_inr_quarantine": "kept separate and excluded from model selection and performance claims",
+  "artifact_selection_criterion": "max select-split F1 at raw threshold 0.5 among all 75 tuned trials; no test metrics used for selection",
+  "selected_trial": {
+    "family": "hist_gradient_boosting",
+    "trial": 10,
+    "select_f1_at_0_5": 0.7877358490566038,
+    "select_pr_auc": 0.8624161895372547
+  }
+}

@@ -36,6 +36,7 @@ class FraudIntegrationTest {
     @Autowired FraudAssessmentRepository assessments;
     @Autowired AuditLogRepository auditLogs;
     @Autowired HttpFraudScoringClient httpClient;
+    @Autowired DemoWalletService walletService;
 
     @Test
     void timeoutFallbackHoldsWithoutMovingFunds() {
@@ -49,6 +50,15 @@ class FraudIntegrationTest {
         assertEquals("HIGH", resp.risk_band());
         assertEquals("FALLBACK_UNAVAILABLE", resp.model_version());
         assertEquals("ML_SERVICE_TIMEOUT", resp.reason_codes().get(0).code());
+
+        String accountRef = "SP_FRD_OUTAGE";
+        String beneficiaryRef = "SP900124";
+        accounts.save(new WalletAccount(accountRef, "Outage fixture", new BigDecimal("1000.00")));
+        beneficiaries.save(new Beneficiary(beneficiaryRef, "Outage recipient"));
+        WalletPayment payment = walletService.pay(accountRef, beneficiaryRef, new BigDecimal("25.00"));
+        assertEquals("REJECTED", payment.status, "100% fallback risk follows the authoritative >=80% band");
+        assertEquals("FALLBACK_UNAVAILABLE", payment.modelVersion);
+        assertEquals(new BigDecimal("1000.00"), accounts.findById(accountRef).orElseThrow().balance);
     }
 
     @Test
@@ -79,7 +89,7 @@ class FraudIntegrationTest {
                 () -> approveSvc.pay(acctRef, benRef, new BigDecimal("14000.00"), "idem-merchant-1", "dev_pos", "W"));
         assertEquals(new BigDecimal("35000.00"), accounts.findById(acctRef).orElseThrow().balance);
 
-        // 3. Anomalous student -> HOLD moves ZERO funds and creates PENDING FraudAssessment
+        // 3. The authoritative high-risk band rejects, regardless of the model's HOLD label.
         FraudScoringClient holdClient = req -> new FraudScoringDtos.ScoreResponse(
                 req.request_id(), 0.88, "HIGH", "HOLD",
                 List.of(new FraudScoringDtos.ReasonCode("HIGH_AMOUNT_VS_USER_HISTORY", "35x user average.")),
@@ -87,20 +97,26 @@ class FraudIntegrationTest {
         );
         var holdSvc = new DemoWalletService(accounts, beneficiaries, payments, notifications, holdClient, assessments, auditLogs);
         WalletPayment p2 = holdSvc.pay(acctRef, benRef, new BigDecimal("15000.00"), "idem-student-1", "dev_unknown", "C");
-        assertEquals("ON_HOLD", p2.status);
+        assertEquals("REJECTED", p2.status);
         assertEquals(new BigDecimal("35000.00"), accounts.findById(acctRef).orElseThrow().balance);
 
-        FraudAssessment fa = assessments.findByPaymentId(p2.id).orElseThrow();
-        assertEquals("PENDING", fa.reviewStatus);
-        assertEquals("test-inr-v1", fa.modelVersion);
-        assertTrue(fa.reasonCodesJson.contains("HIGH_AMOUNT_VS_USER_HISTORY"));
+        FraudAssessment rejected = assessments.findByPaymentId(p2.id).orElseThrow();
+        assertEquals("NONE", rejected.reviewStatus);
+        assertEquals("REJECTED", rejected.recommendedAction);
+        assertEquals("test-inr-v1", rejected.modelVersion);
+        assertTrue(rejected.reasonCodesJson.contains("HIGH_AMOUNT_VS_USER_HISTORY"));
 
-        // 4. Admin APPROVE resolution -> atomically debits sender & credits beneficiary, logs audit
+        // Legacy/manual review records remain resolvable without making rejected-band payments approvable.
+        WalletPayment held = payments.save(new WalletPayment("TX-LEGACY-HOLD", acctRef, benRef, "Vendor A",
+                new BigDecimal("1000.00"), java.time.Instant.now(), "ON_HOLD", "idem-legacy-hold", "HIGH", "HOLD", "legacy-review"));
+        FraudAssessment fa = assessments.save(new FraudAssessment("FA-LEGACY-HOLD", held.id, "req-legacy-hold", .70,
+                "HIGH", "HOLD", "[]", "legacy-review", 1.0, "PENDING", java.time.Instant.now()));
         FraudAssessment resolved = holdSvc.resolveFraudCase(fa.id, "APPROVE", "admin-user", "Verified by phone");
         assertEquals("APPROVED", resolved.reviewStatus);
-        assertEquals(new BigDecimal("20000.00"), accounts.findById(acctRef).orElseThrow().balance);
-        assertEquals(new BigDecimal("30000.00"), beneficiaries.findById(benRef).orElseThrow().receivedBalance);
-        assertEquals("COMPLETED", payments.findById(p2.id).orElseThrow().status);
+        assertEquals(new BigDecimal("34000.00"), accounts.findById(acctRef).orElseThrow().balance);
+        assertEquals(new BigDecimal("16000.00"), beneficiaries.findById(benRef).orElseThrow().receivedBalance);
+        assertEquals("COMPLETED", payments.findById(held.id).orElseThrow().status);
+        assertThrows(IllegalArgumentException.class, () -> holdSvc.resolveFraudCase(rejected.id, "APPROVE", "admin-user", "Rejected bands cannot be overridden."));
         assertFalse(auditLogs.findAllByOrderByCreatedAtDesc().isEmpty());
     }
 }

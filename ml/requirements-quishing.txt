@@ -1,0 +1,4 @@
+# Core QR image validation and local OpenCV QR decoding.
+# Pandas, NumPy, scikit-learn, and joblib are already used by ml/.
+Pillow>=10.0
+opencv-python-headless>=4.8

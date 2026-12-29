@@ -1,0 +1,197 @@
+[
+  {
+    "name": "1_cold_start_new_user",
+    "payload": {
+      "request_id": "demo-01-cold-start",
+      "txn": {
+        "transaction_id": "demo-tx-1001",
+        "user_id": "syn_new_9999",
+        "recipient_id": "rec_shop_01",
+        "timestamp_sec": 3938400.0,
+        "amount": 600.0,
+        "currency": "INR",
+        "product_cd": "W",
+        "card_network": "visa",
+        "card_type": "debit",
+        "addr1_missing": false,
+        "device_type": "mobile",
+        "device_id": "dev_new_01"
+      },
+      "user_history_summary": {
+        "prior_tx_count": 0
+      }
+    }
+  },
+  {
+    "name": "2_merchant_routine_15000_inr",
+    "payload": {
+      "request_id": "demo-02-merchant-15k",
+      "txn": {
+        "transaction_id": "demo-tx-1002",
+        "user_id": "syn_merchant_0012",
+        "recipient_id": "rec_supplier_03",
+        "timestamp_sec": 3938400.0,
+        "amount": 15000.0,
+        "currency": "INR",
+        "product_cd": "W",
+        "card_network": "visa",
+        "card_type": "debit",
+        "addr1_missing": false,
+        "device_type": "mobile",
+        "device_id": "dev_pos_01"
+      },
+      "user_history_summary": {
+        "prior_tx_count": 140,
+        "cnt_1h": 0,
+        "sum_1h": 0.0,
+        "cnt_24h": 2,
+        "sum_24h": 28000.0,
+        "cnt_7d": 14,
+        "sum_7d": 195000.0,
+        "cnt_30d": 58,
+        "sum_30d": 810000.0,
+        "prior_amt_mean": 14000.0,
+        "prior_amt_std": 4200.0,
+        "time_since_last_tx_sec": 18000.0,
+        "known_recipients": [
+          "rec_supplier_03",
+          "rec_supplier_01"
+        ],
+        "known_devices": [
+          "dev_pos_01"
+        ],
+        "unique_recipients_30d": 6,
+        "unique_devices_30d": 1
+      }
+    }
+  },
+  {
+    "name": "3_student_anomalous_15000_inr",
+    "payload": {
+      "request_id": "demo-03-student-15k",
+      "txn": {
+        "transaction_id": "demo-tx-1003",
+        "user_id": "syn_student_0007",
+        "recipient_id": "rec_stranger_88",
+        "timestamp_sec": 3897000.0,
+        "amount": 15000.0,
+        "currency": "INR",
+        "product_cd": "C",
+        "card_network": "visa",
+        "card_type": "credit",
+        "addr1_missing": true,
+        "device_type": "desktop",
+        "device_id": "dev_unknown_laptop"
+      },
+      "user_history_summary": {
+        "prior_tx_count": 48,
+        "cnt_1h": 3,
+        "sum_1h": 4500.0,
+        "cnt_24h": 4,
+        "sum_24h": 4900.0,
+        "cnt_7d": 7,
+        "sum_7d": 6100.0,
+        "cnt_30d": 22,
+        "sum_30d": 9800.0,
+        "prior_amt_mean": 420.0,
+        "prior_amt_std": 180.0,
+        "time_since_last_tx_sec": 75.0,
+        "known_recipients": [
+          "rec_canteen",
+          "rec_books"
+        ],
+        "known_devices": [
+          "dev_phone_student"
+        ],
+        "unique_recipients_30d": 4,
+        "unique_devices_30d": 1
+      }
+    }
+  },
+  {
+    "name": "4_velocity_burst_attack",
+    "payload": {
+      "request_id": "demo-04-velocity-burst",
+      "txn": {
+        "transaction_id": "demo-tx-1004",
+        "user_id": "syn_salaried_0042",
+        "recipient_id": "rec_mule_09",
+        "timestamp_sec": 3938400.0,
+        "amount": 4800.0,
+        "currency": "INR",
+        "product_cd": "C",
+        "card_network": "mastercard",
+        "card_type": "credit",
+        "addr1_missing": true,
+        "device_type": "desktop",
+        "device_id": "dev_emulator_02"
+      },
+      "user_history_summary": {
+        "prior_tx_count": 72,
+        "cnt_1h": 6,
+        "sum_1h": 19200.0,
+        "cnt_24h": 7,
+        "sum_24h": 21000.0,
+        "cnt_7d": 11,
+        "sum_7d": 27000.0,
+        "cnt_30d": 32,
+        "sum_30d": 64000.0,
+        "prior_amt_mean": 1950.0,
+        "prior_amt_std": 650.0,
+        "time_since_last_tx_sec": 42.0,
+        "known_recipients": [
+          "rec_rent",
+          "rec_utilities"
+        ],
+        "known_devices": [
+          "dev_iphone_main"
+        ],
+        "unique_recipients_30d": 5,
+        "unique_devices_30d": 1
+      }
+    }
+  },
+  {
+    "name": "5_account_takeover_odd_hour",
+    "payload": {
+      "request_id": "demo-05-ato-odd-hour",
+      "txn": {
+        "transaction_id": "demo-tx-1005",
+        "user_id": "syn_salaried_0105",
+        "recipient_id": "rec_offshore_77",
+        "timestamp_sec": 3897000.0,
+        "amount": 42000.0,
+        "currency": "INR",
+        "product_cd": "C",
+        "card_network": "visa",
+        "card_type": "credit",
+        "addr1_missing": true,
+        "device_type": "desktop",
+        "device_id": "dev_hijack_99"
+      },
+      "user_history_summary": {
+        "prior_tx_count": 90,
+        "cnt_1h": 0,
+        "sum_1h": 0.0,
+        "cnt_24h": 1,
+        "sum_24h": 1800.0,
+        "cnt_7d": 8,
+        "sum_7d": 17500.0,
+        "cnt_30d": 36,
+        "sum_30d": 79000.0,
+        "prior_amt_mean": 2200.0,
+        "prior_amt_std": 700.0,
+        "time_since_last_tx_sec": 36000.0,
+        "known_recipients": [
+          "rec_grocery",
+          "rec_isp"
+        ],
+        "known_devices": [
+          "dev_android_user"
+        ],
+        "unique_recipients_30d": 7,
+        "unique_devices_30d": 1
+      }
+    }
+  }
+]

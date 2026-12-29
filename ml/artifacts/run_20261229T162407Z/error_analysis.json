@@ -1,0 +1,350 @@
+{
+  "evaluated_at_threshold": "hold_threshold",
+  "hold_threshold": 0.2796632415031222,
+  "false_positive_count": 937,
+  "false_negative_count": 3694,
+  "sample_false_positives": [
+    {
+      "transaction_id": 3459473,
+      "user_id": "u_3887_-1",
+      "amount": 31.232,
+      "label": 0,
+      "risk_score": 0.299091,
+      "risk_band": "HIGH",
+      "recommended_action": "HOLD",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "HIGH_MODEL_RISK",
+          "message": "Estimated risk score (0.30) exceeded the manual-review hold threshold."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3459503,
+      "user_id": "u_16062_-1",
+      "amount": 42.913,
+      "label": 0,
+      "risk_score": 0.313866,
+      "risk_band": "HIGH",
+      "recommended_action": "HOLD",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "HIGH_MODEL_RISK",
+          "message": "Estimated risk score (0.31) exceeded the manual-review hold threshold."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3459528,
+      "user_id": "u_5583_-1",
+      "amount": 44.88,
+      "label": 0,
+      "risk_score": 0.300103,
+      "risk_band": "HIGH",
+      "recommended_action": "HOLD",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "HIGH_MODEL_RISK",
+          "message": "Estimated risk score (0.30) exceeded the manual-review hold threshold."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3459581,
+      "user_id": "u_1085_-1",
+      "amount": 28.896,
+      "label": 0,
+      "risk_score": 0.315984,
+      "risk_band": "HIGH",
+      "recommended_action": "HOLD",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "HIGH_MODEL_RISK",
+          "message": "Estimated risk score (0.32) exceeded the manual-review hold threshold."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3460186,
+      "user_id": "u_10086_-1",
+      "amount": 7.808,
+      "label": 0,
+      "risk_score": 0.299089,
+      "risk_band": "HIGH",
+      "recommended_action": "HOLD",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "HIGH_MODEL_RISK",
+          "message": "Estimated risk score (0.30) exceeded the manual-review hold threshold."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3460371,
+      "user_id": "u_7099_-1",
+      "amount": 147.06,
+      "label": 0,
+      "risk_score": 0.292527,
+      "risk_band": "HIGH",
+      "recommended_action": "HOLD",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "HIGH_MODEL_RISK",
+          "message": "Estimated risk score (0.29) exceeded the manual-review hold threshold."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3460396,
+      "user_id": "u_8755_-1",
+      "amount": 17.829,
+      "label": 0,
+      "risk_score": 0.294693,
+      "risk_band": "HIGH",
+      "recommended_action": "HOLD",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "HIGH_MODEL_RISK",
+          "message": "Estimated risk score (0.29) exceeded the manual-review hold threshold."
+        },
+        {
+          "code": "NEW_DEVICE",
+          "message": "This device has not been seen in the user's prior history."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3460433,
+      "user_id": "u_5583_-1",
+      "amount": 17.214,
+      "label": 0,
+      "risk_score": 0.328515,
+      "risk_band": "CRITICAL",
+      "recommended_action": "REJECT",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "CRITICAL_MODEL_RISK",
+          "message": "Estimated risk score (0.33) exceeded the critical block threshold."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3460501,
+      "user_id": "u_10086_-1",
+      "amount": 21.518,
+      "label": 0,
+      "risk_score": 0.310381,
+      "risk_band": "HIGH",
+      "recommended_action": "HOLD",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "HIGH_MODEL_RISK",
+          "message": "Estimated risk score (0.31) exceeded the manual-review hold threshold."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3460534,
+      "user_id": "u_18301_-1",
+      "amount": 111.771,
+      "label": 0,
+      "risk_score": 0.324296,
+      "risk_band": "CRITICAL",
+      "recommended_action": "REJECT",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "CRITICAL_MODEL_RISK",
+          "message": "Estimated risk score (0.32) exceeded the critical block threshold."
+        },
+        {
+          "code": "NEW_DEVICE",
+          "message": "This device has not been seen in the user's prior history."
+        }
+      ]
+    }
+  ],
+  "sample_false_negatives": [
+    {
+      "transaction_id": 3459432,
+      "user_id": "u_9300_-1",
+      "amount": 33.261,
+      "label": 1,
+      "risk_score": 0.099456,
+      "risk_band": "LOW",
+      "recommended_action": "APPROVE",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "NORMAL_PATTERN",
+          "message": "Transaction aligns with the model's lower-risk patterns and available user history."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3459468,
+      "user_id": "u_9500_204",
+      "amount": 49.0,
+      "label": 1,
+      "risk_score": 0.031053,
+      "risk_band": "LOW",
+      "recommended_action": "APPROVE",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "HIGH_VELOCITY_24H",
+          "message": "17 prior transactions occurred in the last 24 hours."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3459499,
+      "user_id": "u_5123_-1",
+      "amount": 147.552,
+      "label": 1,
+      "risk_score": 0.063808,
+      "risk_band": "LOW",
+      "recommended_action": "APPROVE",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "NORMAL_PATTERN",
+          "message": "Transaction aligns with the model's lower-risk patterns and available user history."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3459504,
+      "user_id": "u_16132_-1",
+      "amount": 147.552,
+      "label": 1,
+      "risk_score": 0.1015,
+      "risk_band": "LOW",
+      "recommended_action": "APPROVE",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "NORMAL_PATTERN",
+          "message": "Transaction aligns with the model's lower-risk patterns and available user history."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3459560,
+      "user_id": "u_2928_325",
+      "amount": 319.95,
+      "label": 1,
+      "risk_score": 0.026009,
+      "risk_band": "LOW",
+      "recommended_action": "APPROVE",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "OFF_HOURS_LARGE_AMOUNT",
+          "message": "Large transaction (319.95) initiated during off-peak hours (22:00-06:00)."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3459578,
+      "user_id": "u_10023_325",
+      "amount": 315.95,
+      "label": 1,
+      "risk_score": 0.038771,
+      "risk_band": "LOW",
+      "recommended_action": "APPROVE",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "OFF_HOURS_LARGE_AMOUNT",
+          "message": "Large transaction (315.95) initiated during off-peak hours (22:00-06:00)."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3459627,
+      "user_id": "u_9917_-1",
+      "amount": 12.436,
+      "label": 1,
+      "risk_score": 0.113199,
+      "risk_band": "MEDIUM",
+      "recommended_action": "STEP_UP",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "ELEVATED_MODEL_RISK",
+          "message": "Estimated risk score (0.11) triggered extra verification."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3459628,
+      "user_id": "u_9917_-1",
+      "amount": 12.436,
+      "label": 1,
+      "risk_score": 0.12601,
+      "risk_band": "MEDIUM",
+      "recommended_action": "STEP_UP",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "ELEVATED_MODEL_RISK",
+          "message": "Estimated risk score (0.13) triggered extra verification."
+        },
+        {
+          "code": "RAPID_REPEAT_TXN",
+          "message": "Submitted only 83 seconds after the user's previous transaction."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3459629,
+      "user_id": "u_9917_-1",
+      "amount": 12.436,
+      "label": 1,
+      "risk_score": 0.1542,
+      "risk_band": "MEDIUM",
+      "recommended_action": "STEP_UP",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "ELEVATED_MODEL_RISK",
+          "message": "Estimated risk score (0.15) triggered extra verification."
+        },
+        {
+          "code": "RAPID_REPEAT_TXN",
+          "message": "Submitted only 55 seconds after the user's previous transaction."
+        }
+      ]
+    },
+    {
+      "transaction_id": 3459630,
+      "user_id": "u_9917_-1",
+      "amount": 12.436,
+      "label": 1,
+      "risk_score": 0.1298,
+      "risk_band": "MEDIUM",
+      "recommended_action": "STEP_UP",
+      "is_cold_start": false,
+      "reason_codes": [
+        {
+          "code": "ELEVATED_MODEL_RISK",
+          "message": "Estimated risk score (0.13) triggered extra verification."
+        },
+        {
+          "code": "BURST_VELOCITY_1H",
+          "message": "3 prior transactions occurred in the last hour."
+        }
+      ]
+    }
+  ]
+}

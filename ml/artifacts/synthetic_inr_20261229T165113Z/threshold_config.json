@@ -1,0 +1,53 @@
+{
+  "run_id": "synthetic_inr_20261229T165113Z",
+  "dataset_id": "synthetic_inr",
+  "domain": "wallet_inr",
+  "currency": "INR",
+  "model_version": "securepay-synthetic_inr-behavioral_logreg-synthetic_inr_20261229T165113Z",
+  "selected_model": "behavioral_logreg",
+  "calibration_method": "isotonic",
+  "anomaly_blend_weight": 0.0,
+  "policy": {
+    "step_up_threshold": 0.0001,
+    "hold_threshold": 0.0001,
+    "reject_threshold": 0.0001
+  },
+  "numeric_features": [
+    "tx_amount",
+    "tx_amount_log",
+    "tx_hour_sin",
+    "tx_hour_cos",
+    "tx_day_of_week",
+    "is_night_tx",
+    "is_round_amount",
+    "user_prior_tx_count",
+    "is_cold_start",
+    "cnt_1h",
+    "sum_1h",
+    "cnt_24h",
+    "sum_24h",
+    "cnt_7d",
+    "sum_7d",
+    "cnt_30d",
+    "sum_30d",
+    "user_prior_amt_mean",
+    "user_prior_amt_std",
+    "amt_ratio_to_user_mean",
+    "amt_zscore_vs_user",
+    "amt_ratio_to_24h_sum",
+    "time_since_last_tx_sec",
+    "time_since_last_tx_log",
+    "is_new_recipient",
+    "is_new_device",
+    "unique_recipients_30d",
+    "unique_devices_30d",
+    "velocity_burst_1h_vs_7d"
+  ],
+  "categorical_features": [
+    "product_cd",
+    "card_network",
+    "card_type",
+    "addr_country_missing",
+    "device_type"
+  ]
+}

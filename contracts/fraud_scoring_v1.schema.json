@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://securepay.local/contracts/fraud_scoring_v1.schema.json",
+  "title": "SecurePay Fraud Scoring Contract v1",
+  "description": "Decoupled scoring contract between Spring Boot backend (authoritative ledger/policy) and Python FastAPI ML service (stateless risk evidence).",
+  "type": "object",
+  "$defs": {
+    "RecentEvent": {
+      "type": "object",
+      "required": ["timestamp_sec", "amount"],
+      "additionalProperties": false,
+      "properties": {
+        "transaction_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "timestamp_sec": { "type": "number", "minimum": 0 },
+        "amount": { "type": "number", "minimum": 0 },
+        "recipient_id": { "type": ["string", "null"], "maxLength": 128 },
+        "device_id": { "type": ["string", "null"], "maxLength": 256 }
+      }
+    },
+    "TransactionPayload": {
+      "type": "object",
+      "required": ["transaction_id", "user_id", "timestamp_sec", "amount"],
+      "additionalProperties": false,
+      "properties": {
+        "transaction_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "user_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipient_id": { "type": ["string", "null"], "maxLength": 128 },
+        "timestamp_sec": { "type": "number", "minimum": 0 },
+        "amount": { "type": "number", "exclusiveMinimum": 0 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 8, "default": "INR" },
+        "product_cd": { "type": ["string", "null"], "maxLength": 32 },
+        "card_network": { "type": ["string", "null"], "maxLength": 32 },
+        "card_type": { "type": ["string", "null"], "maxLength": 32 },
+        "addr1_missing": { "type": "boolean", "default": false },
+        "device_type": { "type": ["string", "null"], "maxLength": 64 },
+        "device_id": { "type": ["string", "null"], "maxLength": 256 }
+      }
+    },
+    "UserHistorySummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prior_tx_count": { "type": "integer", "minimum": 0, "default": 0 },
+        "cnt_1h": { "type": "integer", "minimum": 0, "default": 0 },
+        "sum_1h": { "type": "number", "minimum": 0, "default": 0 },
+        "cnt_24h": { "type": "integer", "minimum": 0, "default": 0 },
+        "sum_24h": { "type": "number", "minimum": 0, "default": 0 },
+        "cnt_7d": { "type": "integer", "minimum": 0, "default": 0 },
+        "sum_7d": { "type": "number", "minimum": 0, "default": 0 },
+        "cnt_30d": { "type": "integer", "minimum": 0, "default": 0 },
+        "sum_30d": { "type": "number", "minimum": 0, "default": 0 },
+        "prior_amt_mean": { "type": ["number", "null"], "minimum": 0 },
+        "prior_amt_std": { "type": ["number", "null"], "minimum": 0 },
+        "time_since_last_tx_sec": { "type": ["number", "null"], "minimum": 0 },
+        "is_new_recipient": { "type": ["boolean", "null"] },
+        "is_new_device": { "type": ["boolean", "null"] },
+        "known_recipients": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 128 },
+          "maxItems": 200
+        },
+        "known_devices": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 256 },
+          "maxItems": 100
+        },
+        "unique_recipients_30d": { "type": ["integer", "null"], "minimum": 0 },
+        "unique_devices_30d": { "type": ["integer", "null"], "minimum": 0 },
+        "recent_events": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/RecentEvent" },
+          "maxItems": 500
+        }
+      }
+    },
+    "ReasonCode": {
+      "type": "object",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "ScoreRequest": {
+      "type": "object",
+      "required": ["request_id", "txn", "user_history_summary"],
+      "additionalProperties": false,
+      "properties": {
+        "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "txn": { "$ref": "#/$defs/TransactionPayload" },
+        "user_history_summary": { "$ref": "#/$defs/UserHistorySummary" }
+      }
+    },
+    "ScoreResponse": {
+      "type": "object",
+      "required": [
+        "request_id",
+        "risk_score",
+        "risk_band",
+        "recommended_action",
+        "reason_codes",
+        "model_version",
+        "latency_ms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "risk_score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "risk_band": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "recommended_action": { "type": "string", "enum": ["APPROVE", "STEP_UP", "HOLD", "REJECT"] },
+        "reason_codes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ReasonCode" }
+        },
+        "model_version": { "type": "string", "minLength": 1 },
+        "latency_ms": { "type": "number", "minimum": 0 }
+      }
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/ScoreRequest" },
+    { "$ref": "#/$defs/ScoreResponse" }
+  ]
+}

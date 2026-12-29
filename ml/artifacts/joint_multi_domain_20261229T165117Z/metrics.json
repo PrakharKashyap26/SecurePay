@@ -1,0 +1,82 @@
+{
+  "run_id": "joint_multi_domain_20261229T165117Z",
+  "dataset_id": "joint_multi_domain",
+  "domain": "multi_domain",
+  "currency": "MIXED_DOMAIN_SCOPED",
+  "model_version": "securepay-joint-lgbm-joint_multi_domain_20261229T165117Z",
+  "selected_model": "domain_aware_lgbm",
+  "calibration_method": "per_domain_platt",
+  "anomaly_blend_weight": 0.0,
+  "artifact_dir": "ml\\artifacts\\joint_multi_domain_20261229T165117Z",
+  "domains": [
+    "ieee_cis",
+    "synthetic_inr"
+  ],
+  "per_domain_splits": {
+    "ieee_cis": {
+      "train_end_ts": 8745782.399999999,
+      "val_end_ts": 12192853.600000001,
+      "train_rows": 354324,
+      "val_rows": 118108,
+      "test_rows": 118108,
+      "train_fraud_rate": 0.03383344057980831,
+      "val_fraud_rate": 0.03904053916754157,
+      "test_fraud_rate": 0.034409184813899145
+    },
+    "synthetic_inr": {
+      "train_end_ts": 4684897.56,
+      "val_end_ts": 6214342.640000001,
+      "train_rows": 29114,
+      "val_rows": 9705,
+      "test_rows": 9705,
+      "train_fraud_rate": 0.01387648553960294,
+      "val_fraud_rate": 0.019577537351880475,
+      "test_fraud_rate": 0.016383307573415766
+    }
+  },
+  "per_domain_thresholds": {
+    "ieee_cis": {
+      "threshold_step_up": 0.13174369896590243
+    },
+    "synthetic_inr": {
+      "threshold_step_up": 0.0019217178618297671
+    }
+  },
+  "per_domain_test_metrics": {
+    "ieee_cis": {
+      "threshold": 0.13174369896590243,
+      "roc_auc": 0.769836274124547,
+      "pr_auc": 0.15220353205775375,
+      "brier_score": 0.031153790108896386,
+      "precision": 0.1913704128440367,
+      "recall": 0.328494094488189,
+      "f1": 0.2418478260869565,
+      "fpr": 0.04946336501701098,
+      "alert_rate": 0.059064584956141836,
+      "confusion_matrix": {
+        "tn": 108403,
+        "fp": 5641,
+        "fn": 2729,
+        "tp": 1335
+      }
+    },
+    "synthetic_inr": {
+      "threshold": 0.0019217178618297671,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "brier_score": 0.00016224510777381468,
+      "precision": 0.29775280898876405,
+      "recall": 1.0,
+      "f1": 0.4588744588744589,
+      "fpr": 0.03928346951602765,
+      "alert_rate": 0.05502318392581144,
+      "confusion_matrix": {
+        "tn": 9171,
+        "fp": 375,
+        "fn": 0,
+        "tp": 159
+      }
+    }
+  },
+  "runtime_seconds": 36.32
+}

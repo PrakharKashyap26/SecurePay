@@ -1,0 +1,55 @@
+{
+  "run_id": "run_20261229T162407Z",
+  "model_version": "securepay-behavioral_rf-run_20261229T162407Z",
+  "selected_model": "behavioral_rf",
+  "calibration_method": "platt",
+  "anomaly_blend_weight": 0.05,
+  "fpr_budgets": {
+    "step_up": 0.05,
+    "hold": 0.01,
+    "reject": 0.0025
+  },
+  "policy": {
+    "step_up_threshold": 0.10476678997010416,
+    "hold_threshold": 0.2796632415031222,
+    "reject_threshold": 0.3165846084421817
+  },
+  "numeric_features": [
+    "tx_amount",
+    "tx_amount_log",
+    "tx_hour_sin",
+    "tx_hour_cos",
+    "tx_day_of_week",
+    "is_night_tx",
+    "is_round_amount",
+    "user_prior_tx_count",
+    "is_cold_start",
+    "cnt_1h",
+    "sum_1h",
+    "cnt_24h",
+    "sum_24h",
+    "cnt_7d",
+    "sum_7d",
+    "cnt_30d",
+    "sum_30d",
+    "user_prior_amt_mean",
+    "user_prior_amt_std",
+    "amt_ratio_to_user_mean",
+    "amt_zscore_vs_user",
+    "amt_ratio_to_24h_sum",
+    "time_since_last_tx_sec",
+    "time_since_last_tx_log",
+    "is_new_recipient",
+    "is_new_device",
+    "unique_recipients_30d",
+    "unique_devices_30d",
+    "velocity_burst_1h_vs_7d"
+  ],
+  "categorical_features": [
+    "product_cd",
+    "card_network",
+    "card_type",
+    "addr_country_missing",
+    "device_type"
+  ]
+}

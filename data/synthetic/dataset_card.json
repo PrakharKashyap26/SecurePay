@@ -1,0 +1,58 @@
+{
+  "dataset_name": "SecurePay synthetic personalized transactions",
+  "synthetic_only": true,
+  "seed": 42,
+  "requested_users": 400,
+  "actual_users": 400,
+  "requested_days": 90,
+  "transaction_count": 76350,
+  "fraud_count": 1435,
+  "fraud_rate": 0.01879502292075966,
+  "scenario_counts_including_none": {
+    "account_takeover_spike": 268,
+    "mule_cash_out": 258,
+    "none": 74915,
+    "unusual_recipient_odd_hour": 237,
+    "velocity_burst": 672
+  },
+  "date_range": {
+    "start_utc": "2025-01-01 00:18:22+00:00",
+    "end_utc": "2025-04-01 01:27:05+00:00"
+  },
+  "schema": {
+    "users": {
+      "user_id": "str",
+      "archetype": "str",
+      "home_region": "str",
+      "typical_channel": "str",
+      "base_txn_amount": "float64",
+      "txn_std": "float64",
+      "active_hours_start": "int64",
+      "active_hours_end": "int64",
+      "account_age_days": "int64"
+    },
+    "transactions": {
+      "txn_id": "str",
+      "user_id": "str",
+      "timestamp": "str",
+      "amount": "float64",
+      "channel": "str",
+      "recipient_id": "str",
+      "is_new_recipient": "bool",
+      "device_id": "str",
+      "is_new_device": "bool",
+      "amount_z_vs_user": "float64",
+      "hour_deviation": "float64",
+      "label_fraud": "int64",
+      "fraud_scenario": "str"
+    }
+  },
+  "sanity": {
+    "global_timestamp_ordered": true,
+    "per_user_timestamp_ordered": true,
+    "duplicate_txn_ids": 0,
+    "no_future_row_references": true,
+    "per_user_history_count_min": 0,
+    "per_user_history_count_max": 510
+  }
+}

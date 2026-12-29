@@ -1,0 +1,49 @@
+# SecurePay Multi-Dataset Manifest
+# Add new CSV/Parquet datasets here (or drop canonical files under data/sources/<name>/).
+# `python -m ml.pipelines.train_all` discovers and ingests all available sources automatically.
+
+version: 1
+sources_root: data/sources
+artifacts_root: ml/artifacts
+registry_path: ml/artifacts/registry.json
+
+datasets:
+  - id: ieee_cis
+    adapter: ieee_cis
+    path: data/sources/ieee_cis
+    domain: card_not_present_usd
+    currency: USD
+    enabled: true
+    role: public_benchmark
+    notes: "Kaggle IEEE-CIS Fraud Detection (590,540 labeled rows, anonymized card-not-present USD)."
+
+  - id: synthetic_inr
+    adapter: canonical_csv
+    path: data/sources/synthetic_inr/synthetic_events.csv
+    domain: wallet_inr
+    currency: INR
+    enabled: true
+    role: demo_primary
+    notes: "Synthetic SecurePay INR wallet events (400 users, 90 days, student/salaried/merchant, ~1.55% fraud)."
+    column_map:
+      transaction_id: transaction_id
+      user_id: user_id
+      recipient_id: recipient_id
+      timestamp_sec: timestamp_sec
+      amount: amount
+      label: label
+      product_cd: product_cd
+      card_network: card_network
+      card_type: card_type
+      addr1_missing: addr1_missing
+      device_type: device_type
+      device_id: device_id
+
+  - id: paysim
+    adapter: paysim
+    path: data/sources/paysim
+    domain: mobile_money_sim
+    currency: SIM
+    enabled: true
+    role: optional_benchmark
+    notes: "Optional PaySim synthetic mobile-money CSV (auto-ingested if dropped under data/sources/paysim/)."

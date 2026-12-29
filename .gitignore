@@ -6,6 +6,12 @@ __pycache__/
 *.egg-info/
 .env
 .env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.*
 *.log
 
 # Build outputs
@@ -16,5 +22,6 @@ backend/data/
 archive/dump_duplicates/
 archive/empty_dirs/
 data/sources/ieee_cis/*.csv
+IEEE-CIS/
 *.joblib
 *.parquet

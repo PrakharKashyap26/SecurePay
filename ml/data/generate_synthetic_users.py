@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 OUT_DIR = Path(__file__).resolve().parent
+SOURCE_DIR = Path(__file__).resolve().parents[2] / "data" / "sources" / "synthetic_inr"
 
 
 def generate_events(n_users: int = 400, days: int = 90, seed: int = 42) -> pd.DataFrame:
@@ -333,8 +334,11 @@ def build_demo_payloads() -> list[dict]:
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    SOURCE_DIR.mkdir(parents=True, exist_ok=True)
     df = generate_events(n_users=400, days=90, seed=42)
-    csv_path = OUT_DIR / "synthetic_events.csv"
+    # Keep generated training data at the manifest's canonical source path so
+    # a fresh clone can run `python -m ml.pipelines.train_all` immediately.
+    csv_path = SOURCE_DIR / "synthetic_events.csv"
     df.to_csv(csv_path, index=False)
 
     demo = build_demo_payloads()

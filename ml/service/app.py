@@ -17,6 +17,7 @@ import time
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 import joblib
 import numpy as np
 import pandas as pd
@@ -99,6 +100,12 @@ def create_app(bundle: LoadedBundle | None = None) -> FastAPI:
         title="SecurePay Fraud Scoring Service",
         version="1.0.0",
         description="Stateless, leakage-safe fraud risk scoring API returning calibrated risk evidence and plain-language reason codes.",
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://127.0.0.1:8080", "http://localhost:8080"],
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["*"],
     )
 
     state: dict[str, LoadedBundle | None] = {"bundle": bundle}

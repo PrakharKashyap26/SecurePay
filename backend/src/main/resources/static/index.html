@@ -1,23 +1,132 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SecurePay | Digital Banking</title>
-<link rel="stylesheet" href="/banking.css">
-<script type="module" src="/banking.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SecurePay — Fraud Detection &amp; Payment Console</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="#dashboard" aria-label="SecurePay home"><span class="mark">S</span><span>SecurePay<small>Digital Banking</small></span></a>
-  <div class="topright"><span class="demo">Simulation</span><button id="notice" class="icon" aria-label="Notifications"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0"/></svg></button><span class="avatar">AS</span><span class="person">Ananya Sharma<small>Personal banking</small></span></div>
-</header>
-<nav class="nav" aria-label="Main navigation">
-  <a href="#dashboard">Overview</a><a href="#accounts">Accounts</a><a href="#pay">Payments</a><a href="#beneficiaries">Beneficiaries</a><a href="#history">Transaction history</a><a href="#admin">Operations</a>
-</nav>
-<main id="main">Loading wallet…</main>
-<footer>SecurePay · Academic simulation <span>All balances and transactions are fictional.</span></footer>
-<dialog id="receipt" aria-label="Payment receipt"><div class="receipt-body"></div><form method="dialog"><button class="primary">Close</button></form></dialog>
-<div id="toast" role="status" aria-live="polite"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>SecurePay</h1>
+        <p class="subtitle">Explainable Fraud Detection &amp; Risk-Adaptive Wallet (Academic Simulation)</p>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span id="backend-pill" class="pill pending">Backend: checking…</span>
+      <span id="ml-pill" class="pill pending">ML Service: checking…</span>
+      <span id="model-pill" class="pill neutral">Model: —</span>
+      <button id="refresh-all" class="btn ghost small" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div id="ml-down-banner" class="banner warning hidden" role="alert">
+    <strong>ML Service Unavailable — Fail-Safe Active:</strong>
+    FastAPI is unreachable at <code>http://127.0.0.1:8000</code>. New payments will be placed on
+    <strong>HOLD</strong> with <code>model_version = FALLBACK_UNAVAILABLE</code> and
+    <strong>zero balance movement</strong> (never silently approved).
+  </div>
+
+  <main class="grid">
+    <section class="card">
+      <h2>Live Simulated Accounts</h2>
+      <div id="accounts-list" class="accounts-grid">Loading accounts…</div>
+      <div class="meta-row">
+        <span>Beneficiaries: <strong id="beneficiaries-summary">—</strong></span>
+        <span class="badge-sim">INR Simulation Only</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>One-Click Demo Triggers</h2>
+      <p class="hint">Exercises Spring Boot <code>POST /api/demo/payments</code> + FastAPI <code>POST /v1/score</code> with strict atomic ledger updates.</p>
+      <div class="actions-grid">
+        <button id="btn-routine" class="btn primary" type="button">
+          Routine Transfer (₹150)
+          <small>Expect APPROVE + atomic debit</small>
+        </button>
+        <button id="btn-anomalous" class="btn danger" type="button">
+          Anomalous Transfer (₹15,000)
+          <small>Expect HOLD / REJECT + zero balance change</small>
+        </button>
+        <button id="btn-replay" class="btn secondary" type="button">
+          Idempotency Replay
+          <small>Same key &amp; payload → cached result</small>
+        </button>
+        <button id="btn-conflict" class="btn warning" type="button">
+          Idempotency Conflict
+          <small>Same key, different payload → HTTP 409</small>
+        </button>
+      </div>
+      <div id="result-box" class="result-box">
+        <span class="muted">Click any trigger above to inspect the live response and reason codes.</span>
+      </div>
+    </section>
+
+    <section class="card span-2">
+      <div class="card-head">
+        <h2>Admin Fraud Review Queue</h2>
+        <div class="admin-controls">
+          <input id="admin-key-input" type="password" placeholder="Enter SECUREPAY_ADMIN_KEY (in-memory only)" autocomplete="off">
+          <button id="btn-load-cases" class="btn secondary small" type="button">Load Queue</button>
+        </div>
+      </div>
+      <p class="hint">Key is held strictly in browser memory (never saved or hardcoded). Required by <code>X-Admin-Key</code> on <code>/api/admin/fraud-cases</code>.</p>
+      <div id="admin-status" class="muted small-gap">Enter your admin key and click <strong>Load Queue</strong>.</div>
+      <div class="table-wrap">
+        <table id="cases-table">
+          <thead>
+            <tr>
+              <th>Case ID</th>
+              <th>Payment</th>
+              <th>Risk</th>
+              <th>Action</th>
+              <th>Status</th>
+              <th>Model Version</th>
+              <th>Reason Codes</th>
+              <th>Resolve</th>
+            </tr>
+          </thead>
+          <tbody id="cases-body">
+            <tr><td colspan="8" class="muted center">No cases loaded.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card span-2">
+      <div class="card-head">
+        <h2>Recent Payments</h2>
+        <span class="muted" id="payments-count">—</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Risk Band</th>
+              <th>Recommended</th>
+              <th>Model</th>
+            </tr>
+          </thead>
+          <tbody id="payments-body">
+            <tr><td colspan="8" class="muted center">Loading payments…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    SecurePay · BIT CSE BCS586 Minor Project · No real money or bank rails.
+  </footer>
 </body>
 </html>

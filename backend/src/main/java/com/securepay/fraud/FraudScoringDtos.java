@@ -47,8 +47,14 @@ public final class FraudScoringDtos {
     public record ScoreRequest(
             String request_id,
             TransactionPayload txn,
-            UserHistorySummary user_history_summary
-    ) {}
+            UserHistorySummary user_history_summary,
+            boolean fixture_mode,
+            Integer demo_scenario_percent
+    ) {
+        public ScoreRequest(String requestId, TransactionPayload txn, UserHistorySummary history) {
+            this(requestId, txn, history, false, null);
+        }
+    }
 
     public record ReasonCode(String code, String message) {}
 
@@ -59,6 +65,13 @@ public final class FraudScoringDtos {
             String recommended_action,
             List<ReasonCode> reason_codes,
             String model_version,
-            double latency_ms
-    ) {}
+            double latency_ms,
+            boolean fixture_mode,
+            Integer demo_scenario_percent
+    ) {
+        public ScoreResponse(String requestId, double risk, String band, String action,
+                             List<ReasonCode> reasons, String version, double latency) {
+            this(requestId, risk, band, action, reasons, version, latency, false, null);
+        }
+    }
 }

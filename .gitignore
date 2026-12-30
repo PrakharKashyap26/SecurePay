@@ -1,6 +1,11 @@
 # SecurePay monorepo .gitignore
 __pycache__/
 *.pyc
+*.csv
+*.zip
+*.pkl
+*.pickle
+*.parquet
 .pytest_cache/
 .venv/
 *.egg-info/
@@ -10,6 +15,17 @@ __pycache__/
 *.key
 *.p12
 *.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+*.token
+*.secret
+*.secrets
+id_rsa*
+id_ed25519*
+secrets/
+credentials/
 credentials.json
 secrets.*
 *.log
@@ -18,10 +34,16 @@ secrets.*
 backend/target/
 backend/data/
 
-# Quarantine & large local raw data (>50 MB)
+# Quarantined source data and local artifacts
 archive/dump_duplicates/
 archive/empty_dirs/
 data/sources/ieee_cis/*.csv
 IEEE-CIS/
 *.joblib
-*.parquet
+*.onnx
+*.pt
+*.pth
+*.h5
+*.model
+ml/artifacts/quishing_*/
+results/quishing_fixtures/

@@ -89,7 +89,22 @@
       "properties": {
         "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
         "txn": { "$ref": "#/$defs/TransactionPayload" },
-        "user_history_summary": { "$ref": "#/$defs/UserHistorySummary" }
+        "user_history_summary": { "$ref": "#/$defs/UserHistorySummary" },
+        "url_to_assess": { "type": ["string", "null"], "maxLength": 4096 },
+        "qr_payload": { "type": ["string", "null"], "maxLength": 4096 },
+        "qr_image_base64": { "type": ["string", "null"], "maxLength": 5600000 },
+        "fixture_mode": { "type": "boolean", "default": false },
+        "demo_scenario_percent": { "type": ["integer", "null"], "enum": [35, 55, 65, 75, 85, null] },
+        "confirmation": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "payee": { "type": ["string", "null"], "maxLength": 256 },
+            "amount": { "type": ["string", "number", "null"] },
+            "upi_id": { "type": ["string", "null"], "maxLength": 256 },
+            "url": { "type": ["string", "null"], "maxLength": 4096 }
+          }
+        }
       }
     },
     "ScoreResponse": {
@@ -101,7 +116,9 @@
         "recommended_action",
         "reason_codes",
         "model_version",
-        "latency_ms"
+        "latency_ms",
+        "fixture_mode",
+        "demo_scenario_percent"
       ],
       "additionalProperties": false,
       "properties": {
@@ -115,12 +132,37 @@
           "items": { "$ref": "#/$defs/ReasonCode" }
         },
         "model_version": { "type": "string", "minLength": 1 },
-        "latency_ms": { "type": "number", "minimum": 0 }
+        "latency_ms": { "type": "number", "minimum": 0 },
+        "fixture_mode": { "type": "boolean" },
+        "demo_scenario_percent": { "type": ["integer", "null"], "enum": [35, 55, 65, 75, 85, null] }
+      }
+    },
+    "AssessmentResponse": {
+      "type": "object",
+      "required": ["request_id", "fraudProbabilityPct", "riskIndex", "modelReasons", "urlPhishingProbabilityPct", "qrStatus", "quishingReasons", "payloadMismatch", "mismatchFlags", "warnings", "risk_band", "recommended_action", "model_version", "latency_ms", "fixtureMode", "demoScenarioPercent"],
+      "properties": {
+        "request_id": { "type": "string" },
+        "fraudProbabilityPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "riskIndex": { "type": "number", "minimum": 0, "maximum": 100 },
+        "modelReasons": { "type": "array", "items": { "$ref": "#/$defs/ReasonCode" } },
+        "urlPhishingProbabilityPct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "qrStatus": { "enum": ["NOT_PROVIDED", "DECODED_OK", "UNREADABLE", "INVALID_FILE", "MISMATCH"] },
+        "quishingReasons": { "type": "array", "items": { "type": "string" } },
+        "payloadMismatch": { "type": "boolean" },
+        "mismatchFlags": { "type": "object", "additionalProperties": { "type": "boolean" } },
+        "warnings": { "type": "array", "items": { "type": "string" } },
+        "risk_band": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "recommended_action": { "type": "string", "enum": ["APPROVE", "STEP_UP", "HOLD", "REJECT"] },
+        "model_version": { "type": "string" },
+        "latency_ms": { "type": "number", "minimum": 0 },
+        "fixtureMode": { "type": "boolean" },
+        "demoScenarioPercent": { "type": ["integer", "null"], "enum": [35, 55, 65, 75, 85, null] }
       }
     }
   },
   "oneOf": [
     { "$ref": "#/$defs/ScoreRequest" },
-    { "$ref": "#/$defs/ScoreResponse" }
+    { "$ref": "#/$defs/ScoreResponse" },
+    { "$ref": "#/$defs/AssessmentResponse" }
   ]
 }

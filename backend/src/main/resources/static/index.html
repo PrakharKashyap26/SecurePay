@@ -26,9 +26,9 @@
 
   <div id="ml-down-banner" class="banner warning hidden" role="alert">
     <strong>ML Service Unavailable — Fail-Safe Active:</strong>
-    FastAPI is unreachable at <code>http://127.0.0.1:8000</code>. New payments will be placed on
-    <strong>HOLD</strong> with <code>model_version = FALLBACK_UNAVAILABLE</code> and
-    <strong>zero balance movement</strong> (never silently approved).
+    FastAPI is unreachable at <code>http://127.0.0.1:8000</code>. Java receives
+    <code>model_version = FALLBACK_UNAVAILABLE</code>, applies the configured high-risk band as
+    <strong>REJECTED</strong>, and makes <strong>zero balance movement</strong> (never silently approved).
   </div>
 
   <main class="grid">
@@ -41,6 +41,30 @@
       </div>
     </section>
 
+    <section class="card span-2">
+      <h2>Policy Walkthrough &amp; Quishing Check</h2>
+      <p class="hint">Fixture mode is an explicitly marked, deterministic policy demo. It does not change model training or benchmark metrics.</p>
+      <div class="actions-grid" id="policy-fixtures">
+        <button class="btn secondary" data-risk="normal" type="button">Normal model scoring (fixture off)</button>
+        <button class="btn primary" data-risk="35" type="button">35% · Approve</button>
+        <button class="btn warning" data-risk="55" type="button">55% · Confirm</button>
+        <button class="btn warning" data-risk="65" type="button">65% · Email OTP</button>
+        <button class="btn warning" data-risk="75" type="button">75% · Email OTP</button>
+        <button class="btn danger" data-risk="85" type="button">85% · Reject</button>
+      </div>
+      <div class="form-row">
+        <label>Account <select id="pay-account"></select></label>
+        <label>Beneficiary <select id="pay-beneficiary"></select></label>
+        <label>Amount (INR) <input id="pay-amount" type="number" min="1" step="0.01" value="300"></label>
+        <label>URL / decoded QR payload <input id="assess-url" type="text" placeholder="https://example.test/pay or upi://pay?..." autocomplete="off"></label>
+        <label>QR image (local decode) <input id="qr-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      </div>
+      <div id="payment-flow" class="result-box"><span class="muted">Select a risk walkthrough or use normal scoring.</span></div>
+    </section>
+
+    <dialog id="confirm-dialog"><h2>Confirm this payment</h2><p id="confirm-copy">Review the warning and confirm.</p><div class="actions-grid"><button id="confirm-yes" class="btn primary">Confirm payment</button><button id="confirm-no" class="btn ghost">Cancel</button></div></dialog>
+    <dialog id="otp-dialog"><h2>Email OTP verification</h2><p id="otp-copy">No funds move until the OTP is verified.</p><label>6-digit code <input id="otp-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><p id="otp-status" class="hint"></p><div class="actions-grid"><button id="otp-verify" class="btn primary">Verify</button><button id="otp-resend" class="btn secondary" disabled>Resend</button><button id="otp-close" class="btn ghost">Close</button></div></dialog>
+
     <section class="card">
       <h2>One-Click Demo Triggers</h2>
       <p class="hint">Exercises Spring Boot <code>POST /api/demo/payments</code> + FastAPI <code>POST /v1/score</code> with strict atomic ledger updates.</p>
@@ -51,7 +75,7 @@
         </button>
         <button id="btn-anomalous" class="btn danger" type="button">
           Anomalous Transfer (₹15,000)
-          <small>Expect HOLD / REJECT + zero balance change</small>
+          <small>Risk policy may require confirmation, OTP, or reject; no early debit</small>
         </button>
         <button id="btn-replay" class="btn secondary" type="button">
           Idempotency Replay

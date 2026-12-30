@@ -61,12 +61,23 @@ def client() -> TestClient:
     latest_file = DEFAULT_ARTIFACTS_ROOT / "latest_run.txt"
     if not latest_file.exists():
         pytest.skip("No trained artifact found in ml/artifacts/latest_run.txt yet.")
+    run_id = latest_file.read_text(encoding="utf-8").strip()
+    run_dir = DEFAULT_ARTIFACTS_ROOT / run_id
+    required = ("model.joblib", "preprocessor.joblib", "calibrator.joblib")
+    if not all((run_dir / name).is_file() for name in required):
+        pytest.skip("Ignored local transaction model weights are absent; run the documented training pipeline for artifact-backed service tests.")
+    if not any((DEFAULT_ARTIFACTS_ROOT).glob("quishing_*/model.joblib")):
+        pytest.skip("Ignored local URL model weights are absent; URL-model-backed service tests require the local quishing artifact.")
     bundle = load_bundle(DEFAULT_ARTIFACTS_ROOT)
     app = create_app(bundle)
     return TestClient(app)
 
 
 def test_health_and_model_metadata(client: TestClient) -> None:
+    assert client.get("/health").status_code == 200
+    ready = client.get("/ready")
+    assert ready.status_code == 200
+    assert ready.json()["model_loaded"] is True
     r = client.get("/v1/health")
     assert r.status_code == 200
     body = r.json()
@@ -90,10 +101,13 @@ def test_score_matches_json_schema_and_is_deterministic(client: TestClient) -> N
 
     r1 = client.post("/v1/score", json=req)
     r2 = client.post("/v1/score", json=req)
+    assess = client.post("/v1/assess", json={**req, "url_to_assess": "https://secure-login.example.top"})
     assert r1.status_code == 200
     assert r2.status_code == 200
+    assert assess.status_code == 200
 
     b1, b2 = r1.json(), r2.json()
+    jsonschema.validate(instance=assess.json(), schema=schema)
     jsonschema.validate(instance=b1, schema=schema)
     jsonschema.validate(instance=b2, schema=schema)
 
@@ -104,6 +118,12 @@ def test_score_matches_json_schema_and_is_deterministic(client: TestClient) -> N
     assert b1["reason_codes"] == b2["reason_codes"]
     assert b1["model_version"] == b2["model_version"]
     assert b1["request_id"] == "req-det-1"
+    assert assess.json()["fraudProbabilityPct"] == round(b1["risk_score"] * 100.0, 4)
+    assert assess.json()["riskIndex"] == round(b1["risk_score"] * 100.0, 2)
+    assert assess.json()["urlPhishingProbabilityPct"] is not None
+    assert assess.json()["qrStatus"] == "NOT_PROVIDED"
+    assert assess.json()["recommended_action"] == b1["recommended_action"]
+    assert any("not averaged" in warning for warning in assess.json()["warnings"])
 
     # Expected behavioral reason codes for spike + velocity + new rec/device
     codes = {rc["code"] for rc in b1["reason_codes"]}
@@ -123,6 +143,22 @@ def test_invalid_payload_rejected_with_422(client: TestClient) -> None:
     assert r2.status_code == 422
 
 
+def test_assess_keeps_qr_payload_mismatch_separate_from_transaction_score(client: TestClient) -> None:
+    req = _sample_request("req-qr-separate")
+    req["qr_payload"] = "upi://pay?pa=merchant%40upi&pn=Shop&am=99&cu=INR"
+    req["confirmation"] = {"payee": "Different Shop", "amount": "99", "upi_id": "merchant@upi"}
+    assessed = client.post("/v1/assess", json=req)
+    baseline = client.post("/v1/score", json=_sample_request("req-qr-baseline"))
+    assert assessed.status_code == 200
+    body = assessed.json()
+    assert body["qrStatus"] == "MISMATCH"
+    assert body["payloadMismatch"] is True
+    assert body["mismatchFlags"]["payee"] is True
+    assert body["urlPhishingProbabilityPct"] is None
+    assert body["fraudProbabilityPct"] == round(baseline.json()["risk_score"] * 100.0, 4)
+    assert body["recommended_action"] == baseline.json()["recommended_action"]
+
+
 def test_latency_smoke_under_budget(client: TestClient) -> None:
     req = _sample_request("req-lat")
     # Warm-up call
@@ -136,3 +172,29 @@ def test_latency_smoke_under_budget(client: TestClient) -> None:
         samples.append((time.perf_counter() - t0) * 1000.0)
     median_ms = sorted(samples)[len(samples) // 2]
     assert median_ms < 250.0, f"Median single-event scoring latency too high: {median_ms:.1f} ms"
+
+
+def test_fixture_mode_is_explicit_deterministic_and_does_not_require_model() -> None:
+    fixture_client = TestClient(create_app(bundle=None, quishing_bundle=None))
+    req = _sample_request("fixture-demo")
+    req.update(fixture_mode=True, demo_scenario_percent=65)
+    scored = fixture_client.post("/v1/score", json=req)
+    assessed = fixture_client.post("/v1/assess", json=req)
+    assert scored.status_code == 200
+    assert scored.json()["risk_score"] == 0.65
+    assert scored.json()["model_version"] == "DEMO_FIXTURE_ONLY"
+    assert scored.json()["fixture_mode"] is True
+    assert assessed.status_code == 200
+    assert assessed.json()["fraudProbabilityPct"] == 65.0
+    assert assessed.json()["fixtureMode"] is True
+    assert assessed.json()["urlPhishingProbabilityPct"] is None
+    invalid = fixture_client.post("/v1/score", json={**req, "demo_scenario_percent": 66})
+    assert invalid.status_code == 422
+    normal = fixture_client.post("/v1/score", json={**req, "fixture_mode": False, "demo_scenario_percent": None})
+    latest = DEFAULT_ARTIFACTS_ROOT / "latest_run.txt"
+    has_model = latest.exists() and (DEFAULT_ARTIFACTS_ROOT / latest.read_text(encoding="utf-8").strip() / "model.joblib").is_file()
+    if has_model:
+        assert normal.status_code == 200
+        assert normal.json()["model_version"] != "DEMO_FIXTURE_ONLY"
+    else:
+        assert normal.status_code == 503

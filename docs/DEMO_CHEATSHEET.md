@@ -23,16 +23,16 @@ $env:SECUREPAY_ADMIN_KEY = "<choose-a-local-demo-key>"
 
 ---
 
-## 2. How to Demo the ML Outage Fail-Safe Fallback
+## 2. ML Outage Fail-Safe Behavior
 1. In **Terminal 1**, press `Ctrl+C` to stop FastAPI.
 2. Re-submit a payment in `POST /api/demo/payments` (new `Idempotency-Key`).
 3. **Expected result (verified by `FraudIntegrationTest`):**
    - `HttpFraudScoringClient` times out (`200 ms` connect / `500 ms` read).
-   - Payment is saved as **`ON_HOLD`** (`recommendedAction = HOLD`, `riskBand = HIGH`).
-   - **Zero balance movement** in H2/PostgreSQL.
-   - `fraud_assessments` persists `model_version = "FALLBACK_UNAVAILABLE"` and reason code `ML_SERVICE_TIMEOUT`.
+   - `HttpFraudScoringClient` returns risk evidence with `model_version = "FALLBACK_UNAVAILABLE"` and reason code `ML_SERVICE_TIMEOUT`.
+   - The authoritative Java policy applies the `>=80%` band and saves **`REJECTED`**.
+   - **Zero balance movement** in H2/PostgreSQL; the fallback never silently approves.
    - Never silently approves on outage.
-4. Restart Terminal 1 and resolve the `PENDING` case via `PATCH /api/admin/fraud-cases/{id}` with `X-Admin-Key`.
+4. Restart Terminal 1. The pre-seeded rejected-band review example can be inspected and rejected in the admin queue; admin review cannot approve a rejected-band payment.
 
 ---
 
@@ -52,9 +52,11 @@ $env:SECUREPAY_ADMIN_KEY = "<choose-a-local-demo-key>"
 - Used strictly to demonstrate personalized INR scoring (routine ₹15,000 merchant `APPROVE` vs. anomalous ₹15,000 student `REJECT` with plain-language reason codes).
 
 ### Automated Test Results
-- **Python (`pytest ml/tests -v`):** **`9/9` passed** (leakage, cold-start, JSON Schema, determinism, `422` validation, latency smoke)
-- **Spring Boot (`cd backend; .\mvnw.cmd test -o`):** **`13/13` passed** (atomic debit/credit, idempotency, `ON_HOLD` zero-mutation, `ADMIN` resolution, timeout fallback)
+- **Python (`python -m pytest ml/tests -v`):** **`19/19` passed** (leakage, cold-start, tie-bucket replay, QR/URL separation, fixtures, validation, latency smoke)
+- **Spring Boot (`cd backend; .\mvnw.cmd -o clean test`):** **`18/18` passed** (four policy bands/boundaries, confirmation, OTP expiry/lockout/cooldown/replay/no-early-debit, idempotency, timeout fallback, fail-closed admin auth)
 - **Live FastAPI Smoke:** `GET /v1/health` OK, `GET /v1/model` OK, `POST /v1/score` **`5/5` passed** (~9–13 ms warm latency)
+
+The IEEE-CIS and synthetic figures above refer to dated artifacts and are not a fresh training run in this finalization. Synthetic metrics are demonstration-only; do not present them as generalization evidence.
 
 ---
 

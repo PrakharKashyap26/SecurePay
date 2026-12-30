@@ -80,7 +80,7 @@ try {
     Write-Host "Mismatch rejected with HTTP $code" -ForegroundColor Green
 }
 
-Write-Host "`n=== 6. Anomalous High-Amount / Odd-Channel Transfer (No Balance Move on HOLD/REJECT) ===" -ForegroundColor Cyan
+Write-Host "`n=== 6. Anomalous High-Amount / Odd-Channel Transfer (Policy-Band Settlement) ===" -ForegroundColor Cyan
 $balBeforeAnom = (Invoke-RestMethod -Method Get -Uri "$apiBase/api/demo/accounts" | Where-Object { $_.reference -eq "SP100284" }).balance
 $anomKey = "demo-anom-" + [guid]::NewGuid().ToString("N").Substring(0, 8)
 $anomBody = @{
@@ -96,7 +96,7 @@ $pAnom = Invoke-RestMethod -Method Post -Uri "$apiBase/api/demo/payments" `
     -ContentType "application/json" -Body $anomBody
 $pAnom | ConvertTo-Json -Depth 4
 $balAfterAnom = (Invoke-RestMethod -Method Get -Uri "$apiBase/api/demo/accounts" | Where-Object { $_.reference -eq "SP100284" }).balance
-Write-Host "SP100284 balance before=$balBeforeAnom after=$balAfterAnom (unchanged if ON_HOLD/REJECTED/STEP_UP_REQUIRED)" -ForegroundColor Yellow
+Write-Host "SP100284 balance before=$balBeforeAnom after=$balAfterAnom (pending confirmation/OTP and rejected payments do not debit)" -ForegroundColor Yellow
 
 Write-Host "`n=== 7. Admin Fraud Case Queue & Resolution ===" -ForegroundColor Cyan
 $cases = Invoke-RestMethod -Method Get -Uri "$apiBase/api/admin/fraud-cases" -Headers $adminHeaders
@@ -104,9 +104,11 @@ $cases | Select-Object -First 5 id, paymentId, riskBand, recommendedAction, revi
 
 $pending = $cases | Where-Object { $_.reviewStatus -eq "PENDING" } | Select-Object -First 1
 if ($null -ne $pending) {
-    Write-Host "Resolving pending case $($pending.id) with APPROVE..." -ForegroundColor Cyan
+    # Rejected-band cases can be reviewed/rejected but never approved into settlement.
+    $resolution = if ([double]$pending.riskScore -ge 0.80) { "REJECT" } else { "APPROVE" }
+    Write-Host "Resolving pending case $($pending.id) with $resolution..." -ForegroundColor Cyan
     $resBody = @{
-        resolution = "APPROVE"
+        resolution = $resolution
         note       = "Verified live during BCS586 presentation"
         reviewedBy = "demo-admin"
     } | ConvertTo-Json
@@ -114,7 +116,7 @@ if ($null -ne $pending) {
         -Headers $adminHeaders -ContentType "application/json" -Body $resBody
     $resolved | ConvertTo-Json -Depth 4
 } else {
-    Write-Host "No PENDING cases currently in queue (to demo admin resolve, stop FastAPI to trigger HOLD fallback and retry step 6)." -ForegroundColor Yellow
+    Write-Host "No PENDING cases currently in queue. The demo profile normally seeds one rejected-band review example." -ForegroundColor Yellow
 }
 
 Write-Host "`n=== Demo Script Complete ===" -ForegroundColor Green

@@ -1,0 +1,234 @@
+{
+  "archives": [
+    {
+      "path": "simulated-data-raw-main.zip",
+      "size_bytes": 29428059,
+      "sha256": "ef3de0bf9a4795b85b9a2b7bd3fc194bb05caf571b11314cf6f7679eeef8d2ea",
+      "zip_integrity_error_member": null,
+      "member_count": 184,
+      "csv_files": [],
+      "pickle_members": {
+        "count": 183,
+        "first": "simulated-data-raw-main/data/2018-04-01.pkl",
+        "last": "simulated-data-raw-main/data/2018-09-30.pkl",
+        "row_count_missingness_duplicates_prevalence": "not inspected: pickle members are untrusted and were not deserialized"
+      },
+      "dataset_identification": "Not identified from member names"
+    },
+    {
+      "path": "archive.zip",
+      "size_bytes": 13712256,
+      "sha256": "3bfd0c2bfbdec83ad36eed499eaf38c6951c36be864ecbe30f3bcb7d84895f66",
+      "zip_integrity_error_member": null,
+      "member_count": 2,
+      "csv_files": [
+        {
+          "member": "bs140513_032310.csv",
+          "rows": 594643,
+          "columns": [
+            "step",
+            "customer",
+            "age",
+            "gender",
+            "zipcodeOri",
+            "merchant",
+            "zipMerchant",
+            "category",
+            "amount",
+            "fraud"
+          ],
+          "missing_count_by_column": {},
+          "exact_duplicate_rows": 0,
+          "class_counts": {
+            "0": 587443,
+            "1": 7200
+          },
+          "positive_class_prevalence": 0.012108105199254007
+        },
+        {
+          "member": "bsNET140513_032310.csv",
+          "rows": 594643,
+          "columns": [
+            "Source",
+            "Target",
+            "Weight",
+            "typeTrans",
+            "fraud"
+          ],
+          "missing_count_by_column": {},
+          "exact_duplicate_rows": 4028,
+          "class_counts": {
+            "0": 587443,
+            "1": 7200
+          },
+          "positive_class_prevalence": 0.012108105199254007
+        }
+      ],
+      "pickle_members": {
+        "count": 0,
+        "first": null,
+        "last": null,
+        "row_count_missingness_duplicates_prevalence": "not inspected: pickle members are untrusted and were not deserialized"
+      },
+      "dataset_identification": "BankSim transaction and network export (confirmed by bs140513_032310.csv and bsNET140513_032310.csv)"
+    },
+    {
+      "path": "phiusiil+phishing+url+dataset.zip",
+      "size_bytes": 15376007,
+      "sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a",
+      "zip_integrity_error_member": null,
+      "member_count": 1,
+      "csv_files": [
+        {
+          "member": "PhiUSIIL_Phishing_URL_Dataset.csv",
+          "rows": 235795,
+          "columns": [
+            "FILENAME",
+            "URL",
+            "URLLength",
+            "Domain",
+            "DomainLength",
+            "IsDomainIP",
+            "TLD",
+            "URLSimilarityIndex",
+            "CharContinuationRate",
+            "TLDLegitimateProb",
+            "URLCharProb",
+            "TLDLength",
+            "NoOfSubDomain",
+            "HasObfuscation",
+            "NoOfObfuscatedChar",
+            "ObfuscationRatio",
+            "NoOfLettersInURL",
+            "LetterRatioInURL",
+            "NoOfDegitsInURL",
+            "DegitRatioInURL",
+            "NoOfEqualsInURL",
+            "NoOfQMarkInURL",
+            "NoOfAmpersandInURL",
+            "NoOfOtherSpecialCharsInURL",
+            "SpacialCharRatioInURL",
+            "IsHTTPS",
+            "LineOfCode",
+            "LargestLineLength",
+            "HasTitle",
+            "Title",
+            "DomainTitleMatchScore",
+            "URLTitleMatchScore",
+            "HasFavicon",
+            "Robots",
+            "IsResponsive",
+            "NoOfURLRedirect",
+            "NoOfSelfRedirect",
+            "HasDescription",
+            "NoOfPopup",
+            "NoOfiFrame",
+            "HasExternalFormSubmit",
+            "HasSocialNet",
+            "HasSubmitButton",
+            "HasHiddenFields",
+            "HasPasswordField",
+            "Bank",
+            "Pay",
+            "Crypto",
+            "HasCopyrightInfo",
+            "NoOfImage",
+            "NoOfCSS",
+            "NoOfJS",
+            "NoOfSelfRef",
+            "NoOfEmptyRef",
+            "NoOfExternalRef",
+            "label"
+          ],
+          "missing_count_by_column": {},
+          "exact_duplicate_rows": 0,
+          "class_counts": {
+            "1": 134850,
+            "0": 100945
+          },
+          "positive_class_prevalence": 0.5718950783519583
+        }
+      ],
+      "pickle_members": {
+        "count": 0,
+        "first": null,
+        "last": null,
+        "row_count_missingness_duplicates_prevalence": "not inspected: pickle members are untrusted and were not deserialized"
+      },
+      "dataset_identification": "Not identified from member names"
+    }
+  ],
+  "datasets": [
+    {
+      "path": "PhiUSIIL_Phishing_URL_Dataset.csv",
+      "size_bytes": 56854345,
+      "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+      "rows": 235795,
+      "columns": [
+        "FILENAME",
+        "URL",
+        "URLLength",
+        "Domain",
+        "DomainLength",
+        "IsDomainIP",
+        "TLD",
+        "URLSimilarityIndex",
+        "CharContinuationRate",
+        "TLDLegitimateProb",
+        "URLCharProb",
+        "TLDLength",
+        "NoOfSubDomain",
+        "HasObfuscation",
+        "NoOfObfuscatedChar",
+        "ObfuscationRatio",
+        "NoOfLettersInURL",
+        "LetterRatioInURL",
+        "NoOfDegitsInURL",
+        "DegitRatioInURL",
+        "NoOfEqualsInURL",
+        "NoOfQMarkInURL",
+        "NoOfAmpersandInURL",
+        "NoOfOtherSpecialCharsInURL",
+        "SpacialCharRatioInURL",
+        "IsHTTPS",
+        "LineOfCode",
+        "LargestLineLength",
+        "HasTitle",
+        "Title",
+        "DomainTitleMatchScore",
+        "URLTitleMatchScore",
+        "HasFavicon",
+        "Robots",
+        "IsResponsive",
+        "NoOfURLRedirect",
+        "NoOfSelfRedirect",
+        "HasDescription",
+        "NoOfPopup",
+        "NoOfiFrame",
+        "HasExternalFormSubmit",
+        "HasSocialNet",
+        "HasSubmitButton",
+        "HasHiddenFields",
+        "HasPasswordField",
+        "Bank",
+        "Pay",
+        "Crypto",
+        "HasCopyrightInfo",
+        "NoOfImage",
+        "NoOfCSS",
+        "NoOfJS",
+        "NoOfSelfRef",
+        "NoOfEmptyRef",
+        "NoOfExternalRef",
+        "label"
+      ],
+      "missing_count_by_column": {},
+      "exact_duplicate_rows": 0,
+      "class_counts": {
+        "1": 134850,
+        "0": 100945
+      },
+      "label_semantics": "raw PhiUSIIL label: 1=legitimate, 0=phishing; model target inverts this"
+    }
+  ]
+}

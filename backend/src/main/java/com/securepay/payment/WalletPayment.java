@@ -34,6 +34,7 @@ public class WalletPayment {
     public String riskBand;
     public String recommendedAction;
     public String modelVersion;
+    @Column(nullable = false) public double riskScore = 0.0;
 
     protected WalletPayment() {}
 

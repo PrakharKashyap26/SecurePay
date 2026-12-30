@@ -8,6 +8,8 @@ import com.securepay.payment.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -24,6 +26,7 @@ public class DemoWalletService {
     private final FraudScoringClient fraudClient;
     private final FraudAssessmentRepository assessments;
     private final AuditLogRepository auditLogs;
+    private final TransactionTemplate transactionTemplate;
 
     // Backward-compatible constructor for existing unit tests (bypasses external fraud scoring)
     public DemoWalletService(
@@ -32,7 +35,15 @@ public class DemoWalletService {
             WalletPaymentRepository payments,
             WalletNotificationRepository notifications
     ) {
-        this(accounts, beneficiaries, payments, notifications, null, null, null);
+        this(accounts, beneficiaries, payments, notifications, null, null, null, null);
+    }
+
+    // Compatibility constructor used by existing fraud-service unit tests.
+    public DemoWalletService(WalletAccountRepository accounts, BeneficiaryRepository beneficiaries,
+                             WalletPaymentRepository payments, WalletNotificationRepository notifications,
+                             FraudScoringClient fraudClient, FraudAssessmentRepository assessments,
+                             AuditLogRepository auditLogs) {
+        this(accounts, beneficiaries, payments, notifications, fraudClient, assessments, auditLogs, null);
     }
 
     @Autowired
@@ -43,7 +54,8 @@ public class DemoWalletService {
             WalletNotificationRepository notifications,
             FraudScoringClient fraudClient,
             FraudAssessmentRepository assessments,
-            AuditLogRepository auditLogs
+            AuditLogRepository auditLogs,
+            PlatformTransactionManager transactionManager
     ) {
         this.accounts = accounts;
         this.beneficiaries = beneficiaries;
@@ -52,143 +64,97 @@ public class DemoWalletService {
         this.fraudClient = fraudClient;
         this.assessments = assessments;
         this.auditLogs = auditLogs;
+        this.transactionTemplate = transactionManager == null ? null : new TransactionTemplate(transactionManager);
     }
 
-    @Transactional
     public WalletPayment pay(String accountRef, String beneficiaryRef, BigDecimal rawAmount) {
-        return pay(accountRef, beneficiaryRef, rawAmount, null, null, null);
+        return pay(accountRef, beneficiaryRef, rawAmount, null, null, null, false, null);
     }
 
-    @Transactional
-    public WalletPayment pay(
-            String accountRef,
-            String beneficiaryRef,
-            BigDecimal rawAmount,
-            String idempotencyKey,
-            String deviceId,
-            String productCd
-    ) {
-        BigDecimal amount = PaymentAmounts.normalize(rawAmount);
-        if (accountRef == null || beneficiaryRef == null) {
-            throw new IllegalArgumentException("Select an account and beneficiary.");
-        }
+    public WalletPayment pay(String accountRef, String beneficiaryRef, BigDecimal rawAmount,
+                             String idempotencyKey, String deviceId, String productCd) {
+        return pay(accountRef, beneficiaryRef, rawAmount, idempotencyKey, deviceId, productCd, false, null);
+    }
 
-        // Durable idempotency check: duplicate key returns the original payment without double-debit
+    /** Scores before entering the ledger transaction; finalization rechecks idempotency under lock. */
+    public WalletPayment pay(String accountRef, String beneficiaryRef, BigDecimal rawAmount,
+                             String idempotencyKey, String deviceId, String productCd,
+                             boolean fixtureMode, Integer scenarioPercent) {
+        BigDecimal amount = PaymentAmounts.normalize(rawAmount);
+        if (accountRef == null || beneficiaryRef == null) throw new IllegalArgumentException("Select an account and beneficiary.");
         String cleanKey = (idempotencyKey == null || idempotencyKey.isBlank()) ? null : idempotencyKey.trim();
+        WalletPayment replay = matchingReplay(cleanKey, accountRef, beneficiaryRef, amount);
+        if (replay != null) return replay;
+        Instant now = Instant.now();
+        String id = "TX" + UUID.randomUUID();
+        String requestId = cleanKey != null ? cleanKey : "REQ-" + id;
+        FraudScoringDtos.ScoreResponse decision = null;
+        if (fraudClient != null) {
+            if (fixtureMode && (scenarioPercent == null || !List.of(35, 55, 65, 75, 85).contains(scenarioPercent))) throw new IllegalArgumentException("Fixture scenario must be one of 35, 55, 65, 75, or 85.");
+            FraudScoringDtos.UserHistorySummary history = buildPastOnlyHistory(accountRef, beneficiaryRef, now);
+            FraudScoringDtos.TransactionPayload txnPayload = new FraudScoringDtos.TransactionPayload(id, accountRef, beneficiaryRef,
+                    now.getEpochSecond() + now.getNano() / 1_000_000_000.0, amount.doubleValue(), "INR",
+                    (productCd == null || productCd.isBlank()) ? "W" : productCd, "visa", "debit", false, "mobile",
+                    (deviceId == null || deviceId.isBlank()) ? "dev_" + accountRef : deviceId);
+            decision = fraudClient.score(new FraudScoringDtos.ScoreRequest(requestId, txnPayload, history, fixtureMode, scenarioPercent));
+        }
+        final FraudScoringDtos.ScoreResponse scored = decision;
+        java.util.function.Supplier<WalletPayment> work = () -> finalizePayment(accountRef, beneficiaryRef, amount, cleanKey, id, requestId, now, scored);
+        return transactionTemplate == null ? work.get() : transactionTemplate.execute(tx -> work.get());
+    }
+
+    private WalletPayment finalizePayment(String accountRef, String beneficiaryRef, BigDecimal amount,
+                                          String cleanKey, String id, String requestId, Instant now,
+                                          FraudScoringDtos.ScoreResponse decision) {
         if (cleanKey != null) {
             Optional<WalletPayment> existing = payments.findByIdempotencyKey(cleanKey);
             if (existing.isPresent()) {
                 WalletPayment original = existing.get();
-                if (!original.accountReference.equals(accountRef)
-                        || !original.beneficiaryReference.equals(beneficiaryRef)
-                        || original.amount.compareTo(amount) != 0) {
-                    throw new IdempotencyConflictException(
-                            "Idempotency key was already used for a different payment request.");
-                }
-                return existing.get();
+                if (!original.accountReference.equals(accountRef) || !original.beneficiaryReference.equals(beneficiaryRef) || original.amount.compareTo(amount) != 0)
+                    throw new IdempotencyConflictException("Idempotency key was already used for a different payment request.");
+                return original;
             }
         }
-
-        WalletAccount account = accounts.findForUpdate(accountRef)
-                .orElseThrow(() -> new IllegalArgumentException("Account not found."));
-        Beneficiary beneficiary = beneficiaries.findForUpdate(beneficiaryRef)
-                .orElseThrow(() -> new IllegalArgumentException("Beneficiary not found."));
-
-        // Validate funds before scoring so invalid/overdrawn requests never move balances
-        if (account.balance.compareTo(amount) < 0) {
-            throw new IllegalArgumentException("Insufficient funds.");
-        }
-
-        Instant now = Instant.now();
-        String id = "TX" + UUID.randomUUID();
-        String requestId = cleanKey != null ? cleanKey : "REQ-" + id;
-
-        // Default when fraudClient is null (legacy unit test constructor)
-        FraudScoringDtos.ScoreResponse decision = null;
-        if (fraudClient != null) {
-            FraudScoringDtos.UserHistorySummary history = buildPastOnlyHistory(accountRef, beneficiaryRef, now);
-            FraudScoringDtos.TransactionPayload txnPayload = new FraudScoringDtos.TransactionPayload(
-                    id,
-                    accountRef,
-                    beneficiaryRef,
-                    now.getEpochSecond() + (now.getNano() / 1_000_000_000.0),
-                    amount.doubleValue(),
-                    "INR",
-                    (productCd == null || productCd.isBlank()) ? "W" : productCd,
-                    "visa",
-                    "debit",
-                    false,
-                    "mobile",
-                    (deviceId == null || deviceId.isBlank()) ? "dev_" + accountRef : deviceId
-            );
-            decision = fraudClient.score(new FraudScoringDtos.ScoreRequest(requestId, txnPayload, history));
-        }
-
-        String action = decision == null ? "APPROVE" : decision.recommended_action();
-        String riskBand = decision == null ? "LOW" : decision.risk_band();
+        WalletAccount account = accounts.findForUpdate(accountRef).orElseThrow(() -> new IllegalArgumentException("Account not found."));
+        WalletPayment afterAccountLock = matchingReplay(cleanKey, accountRef, beneficiaryRef, amount);
+        if (afterAccountLock != null) return afterAccountLock;
+        Beneficiary beneficiary = beneficiaries.findForUpdate(beneficiaryRef).orElseThrow(() -> new IllegalArgumentException("Beneficiary not found."));
+        if (account.balance.compareTo(amount) < 0) throw new IllegalArgumentException("Insufficient funds.");
+        double score = decision == null ? 0.0 : decision.risk_score();
+        RiskPolicy.Decision policy = RiskPolicy.decide(score);
+        String status = "APPROVED".equals(policy.status()) ? "COMPLETED" : policy.status();
+        String action = policy.action(), riskBand = policy.band();
         String modelVersion = decision == null ? "LEGACY_BYPASS" : decision.model_version();
-        String status;
         String reviewStatus = "NONE";
         String noticeMsg;
-
-        if ("APPROVE".equals(action)) {
-            account.balance = PaymentAmounts.subtract(account.balance, amount);
-            beneficiary.receivedBalance = beneficiary.receivedBalance.add(amount);
-            accounts.save(account);
-            beneficiaries.save(beneficiary);
-            status = "COMPLETED";
-            noticeMsg = "Payment recorded for " + beneficiary.name;
-        } else if ("STEP_UP".equals(action)) {
-            status = "STEP_UP_REQUIRED";
-            reviewStatus = "PENDING";
-            noticeMsg = "Payment to " + beneficiary.name + " requires additional verification (no funds moved).";
-        } else if ("HOLD".equals(action)) {
-            status = "ON_HOLD";
-            reviewStatus = "PENDING";
-            noticeMsg = "Payment to " + beneficiary.name + " is held for review (no funds moved).";
-        } else {
-            status = "REJECTED";
-            reviewStatus = "REJECTED";
-            noticeMsg = "Payment to " + beneficiary.name + " was rejected by risk policy (no funds moved).";
-        }
-
-        WalletPayment payment = payments.save(new WalletPayment(
-                id, accountRef, beneficiaryRef, beneficiary.name, amount, now,
-                status, cleanKey, riskBand, action, modelVersion
-        ));
-
-        if (assessments != null && decision != null) {
-            assessments.save(new FraudAssessment(
-                    "FA-" + UUID.randomUUID(),
-                    payment.id,
-                    requestId,
-                    decision.risk_score(),
-                    decision.risk_band(),
-                    decision.recommended_action(),
-                    serializeReasons(decision.reason_codes()),
-                    decision.model_version(),
-                    decision.latency_ms(),
-                    reviewStatus,
-                    now
-            ));
-        }
-
-        if (auditLogs != null) {
-            auditLogs.save(new AuditLog(
-                    "AUD-" + UUID.randomUUID(),
-                    accountRef,
-                    "PAYMENT_SCORED_" + status,
-                    "PAYMENT",
-                    payment.id,
-                    "action=" + action + ", band=" + riskBand + ", model=" + modelVersion,
-                    now
-            ));
-        }
-
+        if ("COMPLETED".equals(status)) {
+            account.balance = PaymentAmounts.subtract(account.balance, amount); beneficiary.receivedBalance = beneficiary.receivedBalance.add(amount);
+            accounts.save(account); beneficiaries.save(beneficiary); noticeMsg = "Payment recorded for " + beneficiary.name;
+        } else if ("CONFIRMATION_REQUIRED".equals(status)) noticeMsg = "Payment to " + beneficiary.name + " needs explicit confirmation. No funds moved.";
+        else if ("OTP_REQUIRED".equals(status)) noticeMsg = "Payment to " + beneficiary.name + " requires email OTP verification. No funds moved.";
+        else noticeMsg = "Payment to " + beneficiary.name + " was rejected by risk policy. No funds moved.";
+        WalletPayment payment = new WalletPayment(id, accountRef, beneficiaryRef, beneficiary.name, amount, now, status, cleanKey, riskBand, action, modelVersion);
+        payment.riskScore = score;
+        payments.save(payment);
+        if (assessments != null && decision != null) assessments.save(new FraudAssessment("FA-" + UUID.randomUUID(), payment.id, requestId,
+                decision.risk_score(), riskBand, action, serializeReasons(decision.reason_codes()), modelVersion, decision.latency_ms(), reviewStatus, now));
+        if (auditLogs != null) auditLogs.save(new AuditLog("AUD-" + UUID.randomUUID(), accountRef, "PAYMENT_SCORED_" + status,
+                "PAYMENT", payment.id, "action=" + action + ", band=" + riskBand + ", model=" + modelVersion, now));
         notifications.save(new WalletNotification(UUID.randomUUID().toString(), noticeMsg, now));
         return payment;
     }
 
+    private WalletPayment matchingReplay(String key, String accountRef, String beneficiaryRef, BigDecimal amount) {
+        if (key == null) return null;
+        Optional<WalletPayment> existing = payments.findByIdempotencyKey(key);
+        if (existing.isEmpty()) return null;
+        WalletPayment original = existing.get();
+        if (!original.accountReference.equals(accountRef) || !original.beneficiaryReference.equals(beneficiaryRef)
+                || original.amount.compareTo(amount) != 0) {
+            throw new IdempotencyConflictException("Idempotency key was already used for a different payment request.");
+        }
+        return original;
+    }
     @Transactional
     public FraudAssessment resolveFraudCase(String assessmentId, String resolution, String adminActor, String note) {
         if (assessments == null) {
@@ -207,6 +173,9 @@ public class DemoWalletService {
 
         WalletPayment payment = payments.findById(fa.paymentId)
                 .orElseThrow(() -> new IllegalArgumentException("Associated payment not found."));
+        if ("APPROVE".equals(normRes) && "REJECTED".equals(payment.status)) {
+            throw new IllegalArgumentException("A rejected policy-band payment cannot be approved by case review.");
+        }
         Instant now = Instant.now();
 
         if ("APPROVE".equals(normRes)) {
@@ -256,7 +225,7 @@ public class DemoWalletService {
     }
 
     private FraudScoringDtos.UserHistorySummary buildPastOnlyHistory(String accountRef, String beneficiaryRef, Instant now) {
-        List<WalletPayment> prior = payments.findByAccountReferenceAndCreatedAtBeforeOrderByCreatedAtDesc(accountRef, now);
+        List<WalletPayment> prior = payments.findByAccountReferenceAndStatusAndCreatedAtBeforeOrderByCreatedAtDesc(accountRef, "COMPLETED", now);
         if (prior == null || prior.isEmpty()) {
             return new FraudScoringDtos.UserHistorySummary(
                     0, 0, 0.0, 0, 0.0, 0, 0.0, 0, 0.0,

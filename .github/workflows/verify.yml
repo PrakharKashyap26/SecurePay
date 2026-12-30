@@ -1,0 +1,47 @@
+name: Verify SecurePay
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ML test dependencies
+        run: >-
+          python -m pip install
+          pytest fastapi uvicorn httpx jsonschema joblib numpy pandas scikit-learn
+          pillow opencv-python-headless pyyaml
+
+      - name: Compile Python service and quishing modules
+        run: >-
+          python -m py_compile ml/service/app.py ml/service/schemas.py
+          ml/features/behavioral.py ml/quishing/qr_parser.py
+          ml/quishing/url_model.py ml/quishing/qr_fixtures.py
+
+      - name: Run ML tests
+        run: python -m pytest ml/tests -v
+
+      - name: Check browser JavaScript
+        run: node --check backend/src/main/resources/static/app.js
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Run backend tests
+        working-directory: backend
+        run: ./mvnw -B clean test

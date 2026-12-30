@@ -1,0 +1,74 @@
+{
+  "run_id": "20261229T211619Z",
+  "winner": "char_ngram_logistic",
+  "winner_select_pr_auc": 0.9999977992871291,
+  "split": {
+    "train": {
+      "rows": 144079,
+      "domains": 101499
+    },
+    "calibration": {
+      "rows": 41495,
+      "domains": 33833
+    },
+    "test": {
+      "rows": 50221,
+      "domains": 33834
+    }
+  },
+  "select_domain_rows": 23901,
+  "test_metrics": {
+    "F1_max_threshold": {
+      "PR-AUC": 0.9991020947613003,
+      "ROC-AUC": 0.998863103522355,
+      "F1": 0.9968730722596839,
+      "precision": 0.9994881419552978,
+      "recall": 0.9942716510374676,
+      "FPR": 0.00045021385157950026,
+      "Brier": 0.002568404772473643,
+      "threshold": 0.5,
+      "p50_latency_ms": 0.2548,
+      "p95_latency_ms": 0.4588499999999999,
+      "p99_latency_ms": 0.6332359999999999
+    },
+    "FPR_le_0.002_threshold": {
+      "PR-AUC": 0.9991020947613003,
+      "ROC-AUC": 0.998863103522355,
+      "F1": 0.9954421148587056,
+      "precision": 0.994661921708185,
+      "recall": 0.9962235329061824,
+      "FPR": 0.004727245441584753,
+      "Brier": 0.002568404772473643,
+      "threshold": 0.13865861384218758,
+      "p50_latency_ms": 0.2548,
+      "p95_latency_ms": 0.4588499999999999,
+      "p99_latency_ms": 0.6332359999999999
+    }
+  },
+  "calibration_method": "isotonic",
+  "calibration_holdout_quality": {
+    "sigmoid": {
+      "brier": 0.002540730825844372,
+      "log_loss": 0.014952013873173277
+    },
+    "isotonic": {
+      "brier": 0.002175728465224931,
+      "log_loss": 0.01225431423476755
+    }
+  },
+  "threshold_calibration_f1": 0.9966764418377322,
+  "threshold_calibration_fpr": 0.00014463407578825573,
+  "test_is_never_used_for_selection": true,
+  "char_vectorizer": {
+    "analyzer": "char_wb",
+    "ngram_range": [
+      3,
+      5
+    ],
+    "max_features": 30000,
+    "fit_scope": "training domains only",
+    "stack_train_feature": "5-fold group OOF char probability"
+  },
+  "features": "URL lexical only + URL character n-grams; no HTML/DOM, FILENAME, URLSimilarityIndex or URL fetch",
+  "test_only_synthetic_fixture_warning": "Generated fixtures are inert test inputs, not real-photo QR benchmark evidence."
+}

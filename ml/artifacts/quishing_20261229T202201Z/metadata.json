@@ -1,0 +1,160 @@
+{
+  "run_id": "20261229T202201Z",
+  "dataset_path": "PhiUSIIL_Phishing_URL_Dataset.csv",
+  "rows": 235795,
+  "source_label_mapping": "PhiUSIIL source label 1=legitimate, 0=phishing; y_phishing=(label==0)",
+  "features": [
+    "url_length",
+    "host_length",
+    "path_length",
+    "query_length",
+    "url_entropy",
+    "digit_ratio",
+    "special_ratio",
+    "letter_ratio",
+    "subdomain_count",
+    "https",
+    "ip_host",
+    "punycode",
+    "path_depth",
+    "query_depth",
+    "equals_count",
+    "at_sign_count",
+    "hyphen_count",
+    "dot_count",
+    "suspicious_token_count",
+    "brand_token_count",
+    "brand_in_subdomain_or_path",
+    "has_port",
+    "has_fragment",
+    "host_has_underscore",
+    "host_is_single_label",
+    "alpha_numeric_ratio"
+  ],
+  "feature_policy": "URL lexical only; no FILENAME, URLSimilarityIndex, HTML/DOM, or remote page fetch",
+  "registrable_domain_split": {
+    "train": {
+      "rows": 144079,
+      "domains": 101499,
+      "legitimate": 80942,
+      "phishing": 63137
+    },
+    "calibration": {
+      "rows": 41495,
+      "domains": 33833,
+      "legitimate": 27254,
+      "phishing": 14241
+    },
+    "test": {
+      "rows": 50221,
+      "domains": 33834,
+      "legitimate": 26654,
+      "phishing": 23567
+    }
+  },
+  "winner_by_train_domain_validation": "hist_gradient_boosting",
+  "test_only_synthetic_qr_fixtures": {
+    "clean": "results\\quishing_fixtures\\clean.png",
+    "blur": "results\\quishing_fixtures\\blur.png",
+    "resize": "results\\quishing_fixtures\\resize.png",
+    "compression": "results\\quishing_fixtures\\compression.png",
+    "lookalike_domain": "results\\quishing_fixtures\\lookalike_domain.png",
+    "mismatched_amount_payee": "results\\quishing_fixtures\\mismatched_amount_payee.png"
+  },
+  "selection_scores": {
+    "logistic_regression": 0.9954283840564226,
+    "hist_gradient_boosting": 0.9979484447414527,
+    "random_forest": 0.9977503995874555
+  },
+  "dataset_domain_caveat": "Registrable domain uses an offline common multi-label suffix list and last-two-label fallback; unknown public suffixes can be grouped approximately.",
+  "model_results": [
+    {
+      "dataset": "PhiUSIIL lexical URL subset",
+      "split": "registrable-domain grouped train/calibration/test",
+      "seed": 42,
+      "model": "logistic_regression",
+      "feature_set": "URL lexical only",
+      "calibration": "isotonic",
+      "threshold": 0.5,
+      "PR-AUC": 0.9965183889756293,
+      "ROC-AUC": 0.995984026663949,
+      "F1": 0.9879770218036603,
+      "precision": 0.9944969905417025,
+      "recall": 0.9815419866762847,
+      "Brier": 0.010048929707953166,
+      "p50_latency_ms": 1.79975,
+      "p95_latency_ms": 3.0940849999999998,
+      "p99_latency_ms": 3.8078739999999995,
+      "calibration_holdout_quality": {
+        "sigmoid": {
+          "brier": 0.008223351063115773,
+          "log_loss": 0.042899468253110556
+        },
+        "isotonic": {
+          "brier": 0.008150648126365439,
+          "log_loss": 0.040341731657344525
+        }
+      },
+      "selection_PR_AUC_train_domains_only": 0.9954283840564226
+    },
+    {
+      "dataset": "PhiUSIIL lexical URL subset",
+      "split": "registrable-domain grouped train/calibration/test",
+      "seed": 42,
+      "model": "hist_gradient_boosting",
+      "feature_set": "URL lexical only",
+      "calibration": "isotonic",
+      "threshold": 0.5,
+      "PR-AUC": 0.9985433735852273,
+      "ROC-AUC": 0.9980962416179382,
+      "F1": 0.9964243146603099,
+      "precision": 0.9996156638339668,
+      "recall": 0.993253277888573,
+      "Brier": 0.003171615225030053,
+      "p50_latency_ms": 3.42155,
+      "p95_latency_ms": 5.599004999999999,
+      "p99_latency_ms": 6.492733,
+      "calibration_holdout_quality": {
+        "sigmoid": {
+          "brier": 0.0035237339362467024,
+          "log_loss": 0.020148876423730613
+        },
+        "isotonic": {
+          "brier": 0.003271356879709377,
+          "log_loss": 0.01803833235806958
+        }
+      },
+      "selection_PR_AUC_train_domains_only": 0.9979484447414527
+    },
+    {
+      "dataset": "PhiUSIIL lexical URL subset",
+      "split": "registrable-domain grouped train/calibration/test",
+      "seed": 42,
+      "model": "random_forest",
+      "feature_set": "URL lexical only",
+      "calibration": "isotonic",
+      "threshold": 0.5,
+      "PR-AUC": 0.9986061598016124,
+      "ROC-AUC": 0.998365104476521,
+      "F1": 0.9964241624451918,
+      "precision": 0.9996583386717915,
+      "recall": 0.9932108456740357,
+      "Brier": 0.003155600771135863,
+      "p50_latency_ms": 34.2808,
+      "p95_latency_ms": 49.937185,
+      "p99_latency_ms": 58.900227999999984,
+      "calibration_holdout_quality": {
+        "sigmoid": {
+          "brier": 0.0035589435756609752,
+          "log_loss": 0.01979796200689076
+        },
+        "isotonic": {
+          "brier": 0.0033403371301128693,
+          "log_loss": 0.01834557893794187
+        }
+      },
+      "selection_PR_AUC_train_domains_only": 0.9977503995874555
+    }
+  ],
+  "performance_caveat": "High scores on this corpus are dataset-specific and may reflect its collection/labeling process; they are not evidence of real-world campaign generalization or performance on fresh live URLs."
+}

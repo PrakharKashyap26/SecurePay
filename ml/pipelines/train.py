@@ -22,11 +22,10 @@ import time
 import warnings
 
 import joblib
-from lightgbm import LGBMClassifier, early_stopping
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
@@ -55,6 +54,12 @@ from ml.pipelines.explain import (
     generate_reason_codes,
     map_score_to_decision,
 )
+
+try:
+    from lightgbm import LGBMClassifier, early_stopping
+except ImportError:  # Optional: service import and sklearn training must work without it.
+    LGBMClassifier = None
+    early_stopping = None
 
 
 def _make_preprocessor(num_cols: list[str], cat_cols: list[str], scale: bool = True) -> ColumnTransformer:
@@ -311,33 +316,30 @@ def run_training(
     )
     b_rf.fit(X_tr_bt, y_tr)
 
-    print("[SecurePay ML] Training Arm B3 (Behavioral LightGBM)...")
-    b_lgbm = LGBMClassifier(
-        objective="binary",
-        n_estimators=1200,
-        learning_rate=0.03,
-        num_leaves=48,
-        min_child_samples=80,
-        subsample=0.85,
-        colsample_bytree=0.85,
-        reg_lambda=2.0,
-        class_weight="balanced",
-        random_state=seed,
-        n_jobs=-1,
-        verbosity=-1,
-    )
-    b_lgbm.fit(
-        X_tr_bt,
-        y_tr,
-        eval_set=[(X_vc_bt, y_val_cal)],
-        callbacks=[early_stopping(75, verbose=False)],
-    )
-
     candidates = {
         "behavioral_logreg": (b_lr, prep_b_scaled, X_vc_bs, X_vt_bs, X_te_bs),
         "behavioral_rf": (b_rf, prep_b_tree, X_vc_bt, X_vt_bt, X_te_bt),
-        "behavioral_lgbm": (b_lgbm, prep_b_tree, X_vc_bt, X_vt_bt, X_te_bt),
     }
+    if LGBMClassifier is not None:
+        print("[SecurePay ML] Training Arm B3 (Behavioral LightGBM)...")
+        b_boosted = LGBMClassifier(
+            objective="binary", n_estimators=1200, learning_rate=0.03,
+            num_leaves=48, min_child_samples=80, subsample=0.85,
+            colsample_bytree=0.85, reg_lambda=2.0, class_weight="balanced",
+            random_state=seed, n_jobs=-1, verbosity=-1,
+        )
+        b_boosted.fit(X_tr_bt, y_tr, eval_set=[(X_vc_bt, y_val_cal)],
+                      callbacks=[early_stopping(75, verbose=False)])
+        candidates["behavioral_lgbm"] = (b_boosted, prep_b_tree, X_vc_bt, X_vt_bt, X_te_bt)
+    else:
+        print("[SecurePay ML] LightGBM unavailable; using sklearn HistGradientBoosting fallback.")
+        b_boosted = HistGradientBoostingClassifier(
+            max_iter=300, learning_rate=0.05, max_leaf_nodes=31,
+            l2_regularization=2.0, early_stopping=True, random_state=seed,
+        ).fit(X_tr_bt, y_tr)
+        candidates["behavioral_hist_gradient_boosting"] = (
+            b_boosted, prep_b_tree, X_vc_bt, X_vt_bt, X_te_bt
+        )
 
     arm_b_results: dict[str, dict] = {}
     cold_mask_vt = val_thr_df["is_cold_start"].to_numpy(dtype=np.float64) >= 0.5

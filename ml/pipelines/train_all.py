@@ -22,10 +22,9 @@ import time
 import warnings
 
 import joblib
-from lightgbm import LGBMClassifier, early_stopping
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, recall_score
 import yaml
@@ -49,6 +48,12 @@ from ml.pipelines.train import (
     _select_threshold_under_fpr_budget,
     _tune_anomaly_blend_weight,
 )
+
+try:
+    from lightgbm import LGBMClassifier, early_stopping
+except ImportError:  # Optional dependency; use sklearn's histogram booster below.
+    LGBMClassifier = None
+    early_stopping = None
 
 DEFAULT_MANIFEST = Path("ml/datasets/manifest.yaml")
 
@@ -143,20 +148,29 @@ def _train_single_domain(
         n_estimators=200, max_depth=14, min_samples_leaf=10,
         class_weight="balanced_subsample", random_state=seed, n_jobs=-1,
     ).fit(X_tr_t, y_tr)
-    b_lgbm = LGBMClassifier(
-        objective="binary", n_estimators=600, learning_rate=0.03,
-        num_leaves=31, min_child_samples=40, subsample=0.85,
-        colsample_bytree=0.85, reg_lambda=2.0, class_weight="balanced",
-        random_state=seed, n_jobs=-1, verbosity=-1,
-    )
-    b_lgbm.fit(X_tr_t, y_tr, eval_set=[(X_vc_t, y_vc)], callbacks=[early_stopping(50, verbose=False)])
+    if LGBMClassifier is not None:
+        b_boosted = LGBMClassifier(
+            objective="binary", n_estimators=600, learning_rate=0.03,
+            num_leaves=31, min_child_samples=40, subsample=0.85,
+            colsample_bytree=0.85, reg_lambda=2.0, class_weight="balanced",
+            random_state=seed, n_jobs=-1, verbosity=-1,
+        )
+        b_boosted.fit(X_tr_t, y_tr, eval_set=[(X_vc_t, y_vc)], callbacks=[early_stopping(50, verbose=False)])
+        boosted_name = "behavioral_lgbm"
+    else:
+        print("[SecurePay ML] LightGBM unavailable; using sklearn HistGradientBoosting fallback.")
+        b_boosted = HistGradientBoostingClassifier(
+            max_iter=300, learning_rate=0.05, max_leaf_nodes=31,
+            l2_regularization=2.0, early_stopping=True, random_state=seed,
+        ).fit(X_tr_t, y_tr)
+        boosted_name = "behavioral_hist_gradient_boosting"
 
     cold_vt = val_thr_df["is_cold_start"].to_numpy(dtype=np.float64) >= 0.5
     has_cold_fraud = bool(cold_vt.any() and (y_vt[cold_vt] == 1).any())
     cands = {
         "behavioral_logreg": (b_lr, prep_b_s, X_vc_s, X_vt_s, X_te_s),
         "behavioral_rf": (b_rf, prep_b_t, X_vc_t, X_vt_t, X_te_t),
-        "behavioral_lgbm": (b_lgbm, prep_b_t, X_vc_t, X_vt_t, X_te_t),
+        boosted_name: (b_boosted, prep_b_t, X_vc_t, X_vt_t, X_te_t),
     }
 
     sel = {}
@@ -292,15 +306,25 @@ def _train_joint_domain_aware(datasets: dict[str, pd.DataFrame], artifacts_root:
     X_tr = prep.fit_transform(tr_all)
     y_tr = tr_all["label"].to_numpy(dtype=np.int8)
 
-    model = LGBMClassifier(
-        objective="binary", n_estimators=800, learning_rate=0.03,
-        num_leaves=31, min_child_samples=60, subsample=0.85,
-        colsample_bytree=0.85, reg_lambda=2.0, class_weight="balanced",
-        random_state=seed, n_jobs=-1, verbosity=-1,
-    )
     X_vc = prep.transform(vc_all)
     y_vc = vc_all["label"].to_numpy(dtype=np.int8)
-    model.fit(X_tr, y_tr, eval_set=[(X_vc, y_vc)], callbacks=[early_stopping(50, verbose=False)])
+    if LGBMClassifier is not None:
+        model = LGBMClassifier(
+            objective="binary", n_estimators=800, learning_rate=0.03,
+            num_leaves=31, min_child_samples=60, subsample=0.85,
+            colsample_bytree=0.85, reg_lambda=2.0, class_weight="balanced",
+            random_state=seed, n_jobs=-1, verbosity=-1,
+        )
+        model.fit(X_tr, y_tr, eval_set=[(X_vc, y_vc)], callbacks=[early_stopping(50, verbose=False)])
+        joint_model_name = "domain_aware_lgbm"
+        joint_model_version = f"securepay-joint-lgbm-{run_id}"
+    else:
+        model = HistGradientBoostingClassifier(
+            max_iter=400, learning_rate=0.05, max_leaf_nodes=31,
+            l2_regularization=2.0, early_stopping=True, random_state=seed,
+        ).fit(X_tr, y_tr)
+        joint_model_name = "domain_aware_hist_gradient_boosting"
+        joint_model_version = f"securepay-joint-hist-gradient-boosting-{run_id}"
 
     # Per-domain calibration (Platt) to prevent currency/scale shift corruption
     per_domain_metrics = {}
@@ -328,8 +352,8 @@ def _train_joint_domain_aware(datasets: dict[str, pd.DataFrame], artifacts_root:
         "dataset_id": "joint_multi_domain",
         "domain": "multi_domain",
         "currency": "MIXED_DOMAIN_SCOPED",
-        "model_version": f"securepay-joint-lgbm-{run_id}",
-        "selected_model": "domain_aware_lgbm",
+        "model_version": joint_model_version,
+        "selected_model": joint_model_name,
         "calibration_method": "per_domain_platt",
         "anomaly_blend_weight": 0.0,
         "artifact_dir": str(out_dir),

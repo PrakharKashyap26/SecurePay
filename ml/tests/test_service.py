@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
+import sys
 import time
 
 from fastapi.testclient import TestClient
@@ -198,3 +200,23 @@ def test_fixture_mode_is_explicit_deterministic_and_does_not_require_model() -> 
         assert normal.json()["model_version"] != "DEMO_FIXTURE_ONLY"
     else:
         assert normal.status_code == 503
+
+
+def test_service_imports_when_lightgbm_is_unavailable() -> None:
+    code = r'''
+import importlib.abc
+import sys
+class BlockLightGBM(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == "lightgbm" or fullname.startswith("lightgbm."):
+            raise ModuleNotFoundError("LightGBM intentionally blocked by optional-dependency test")
+        return None
+sys.meta_path.insert(0, BlockLightGBM())
+import ml.service.app
+from ml.pipelines import train
+assert train.LGBMClassifier is None
+assert train.early_stopping is None
+'''
+    repo_root = Path(__file__).resolve().parents[2]
+    result = subprocess.run([sys.executable, "-c", code], cwd=repo_root, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
